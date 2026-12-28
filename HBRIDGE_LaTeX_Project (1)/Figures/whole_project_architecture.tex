@@ -1,0 +1,226 @@
+\documentclass[tikz,border=8mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,shadows}
+
+% Clean, cohesive academic / architectural palette (muted & calm)
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{navysoft}{RGB}{242, 246, 251}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{tealsoft}{RGB}{241, 249, 248}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{indigosoft}{RGB}{245, 244, 252}
+\definecolor{slate}{RGB}{55, 65, 81}
+\definecolor{slatesoft}{RGB}{246, 248, 250}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    card/.style={
+        draw=#1!75, line width=0.8pt, rounded corners=4pt,
+        fill=white, align=left, inner sep=7pt, text=slate,
+        drop shadow={shadow xshift=0.7pt, shadow yshift=-0.9pt, opacity=0.10, fill=black}
+    },
+    db/.style={
+        cylinder, shape border rotate=90, aspect=0.18,
+        draw=#1!80, line width=0.85pt, fill=white,
+        align=center, inner sep=6pt, text=slate,
+        drop shadow={shadow xshift=0.7pt, shadow yshift=-0.9pt, opacity=0.10, fill=black}
+    },
+    zone/.style={
+        draw=#1!45, line width=0.85pt, dashed, rounded corners=6pt,
+        inner sep=11pt
+    },
+    zonelbl/.style={
+        font=\footnotesize\bfseries, text=#1, fill=white,
+        inner xsep=5pt, inner ysep=1.5pt
+    },
+    conn/.style={-{Stealth[length=2.3mm,width=1.6mm]}, line width=0.9pt, color=slate!85},
+    dconn/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, dashed, color=slate!75},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=2pt, text=slate!95, align=center}
+]
+
+% Column centers: Left = -7.5, Center = 0.0, Right = +7.5
+% Wide 2.3cm gutters between columns prevent any edge-label overlap!
+
+% ======================================================================
+% TITLE (ample headroom above Tier 0)
+% ======================================================================
+\node[font=\Large\bfseries, text=navy] (title) at (0, 12.45)
+    {H-BRIDGE System Architecture Overview};
+\node[font=\small, text=slate!80] (subtitle) at (0, 11.90)
+    {End-to-End Integration of Offline Model Training, Client \& Endpoint Sensing, Dual-Gate AI Verification, and Core Banking};
+
+% ======================================================================
+% TOP ZONE: OFFLINE DATA & AI TRAINING ENVIRONMENT
+% ======================================================================
+\node[db=navy, minimum width=4.4cm, minimum height=1.35cm] (rawdata) at (-7.5, 9.25) {
+    \textbf{\color{navy}Benchmark \& Live Datasets}\\[2pt]
+    \footnotesize Keystroke/Mouse (88 users)\\[-1pt]
+    \footnotesize Device Telemetry (29,432 rows)
+};
+
+\node[card=navy, text width=5.1cm] (prep) at (0.0, 9.25) {
+    \textbf{\color{navy}Feature Engineering \& Validation}\\[3pt]
+    \footnotesize Person-disjoint \textit{GroupKFold} splits;\\
+    \footnotesize Z-score scaling with variance floors
+};
+
+\node[card=indigo, text width=4.6cm] (artifacts) at (7.5, 9.25) {
+    \textbf{\color{indigo}Trained AI Model Bundles}\\[3pt]
+    \footnotesize BHS Classifier (23D) + BDS (8D)\\
+    \footnotesize + 31D Multimodal Fusion Model
+};
+
+\draw[conn] (rawdata.east) -- node[above, lbl] {Raw samples} (prep.west);
+\draw[conn] (prep.east) -- node[above, lbl] {Training} (artifacts.west);
+
+\begin{scope}[on background layer]
+    \node[zone=navy, fill=navysoft, fit=(rawdata)(prep)(artifacts), inner ysep=11pt] (zone_offline) {};
+\end{scope}
+\node[zonelbl=navy, anchor=west] at ($(zone_offline.north west)+(5mm,0)$)
+    {Offline Research \& Model Training Environment};
+
+% ======================================================================
+% MAIN BODY — LEFT COLUMN: USERS & WORKSTATION AGENT
+% ======================================================================
+\node[card=navy, text width=4.6cm, anchor=north] (customer) at (-7.5, 6.45) {
+    \textbf{\color{navy}Customer (Web Browser)}\\[3pt]
+    \footnotesize $\bullet$ Account enrollment \& transfers\\
+    \footnotesize $\bullet$ Captures typing \& mouse rhythm\\
+    \footnotesize $\bullet$ Never stores typed passwords/text
+};
+
+\node[card=teal, text width=4.6cm, below=12mm of customer] (agent) {
+    \textbf{\color{teal}Windows Endpoint Agent}\\[3pt]
+    \footnotesize $\bullet$ Reads physical PC serials (WMI)\\
+    \footnotesize $\bullet$ Samples live CPU, RAM \& battery\\
+    \footnotesize $\bullet$ Signs report with DPAPI device key
+};
+
+\node[card=slate, text width=4.6cm, below=12mm of agent] (admin) {
+    \textbf{\color{slate}Security Admin Portal}\\[3pt]
+    \footnotesize $\bullet$ Monitors live security alerts\\
+    \footnotesize $\bullet$ Reviews held transfers \& diffs\\
+    \footnotesize $\bullet$ Approves major profile updates
+};
+
+\begin{scope}[on background layer]
+    \node[zone=teal, fill=tealsoft!70, fit=(customer)(agent)(admin), inner ysep=11pt] (zone_clients) {};
+\end{scope}
+\node[zonelbl=teal, anchor=west] at ($(zone_clients.north west)+(4mm,0)$)
+    {Users \& Endpoint Layer};
+
+% ======================================================================
+% MAIN BODY — CENTER COLUMN: APPLICATION SERVER & DUAL-GATE AI
+% ======================================================================
+\node[card=navy, text width=5.2cm, anchor=north] (gateway) at (0.0, 6.45) {
+    \textbf{\color{navy}1. API Gateway \& Challenge Service}\\[3pt]
+    \footnotesize $\bullet$ User authentication (JWT) \& digest lock\\
+    \footnotesize $\bullet$ Issues single-use transfer challenge (180s)
+};
+
+\node[card=teal, text width=5.2cm, below=9mm of gateway] (gate1) {
+    \textbf{\color{teal}2. Gate 1: Static Hardware Check}\\[3pt]
+    \footnotesize $\bullet$ Verifies agent signature \& sealed profile\\
+    \footnotesize $\bullet$ Blocks VM/spoof IDs \& core PC swaps\\
+    \footnotesize $\bullet$ Fails closed if machine is unrecognized
+};
+
+\node[card=indigo, text width=5.2cm, below=9mm of gate1] (gate2) {
+    \textbf{\color{indigo}3. Gate 2: Multimodal AI Scoring}\\[3pt]
+    \footnotesize $\bullet$ Scores typing/mouse behavior (23D)\\
+    \footnotesize $\bullet$ Scores device workload health (8D)\\
+    \footnotesize $\bullet$ Combines into unified 31D risk score
+};
+
+\node[card=navy, text width=5.2cm, below=9mm of gate2] (policy) {
+    \textbf{\color{navy}4. Risk Policy Engine}\\[3pt]
+    \footnotesize $\bullet$ Enforces Gate 1 overrides first\\
+    \footnotesize $\bullet$ Decides: \textit{Approve}, \textit{Email OTP}, \textit{Hold}, or \textit{Reject}
+};
+
+\begin{scope}[on background layer]
+    \node[zone=indigo, fill=indigosoft!65, fit=(gateway)(gate1)(gate2)(policy), inner ysep=11pt] (zone_server) {};
+\end{scope}
+\node[zonelbl=indigo, anchor=west] at ($(zone_server.north west)+(4mm,0)$)
+    {Online Application Server \& AI Engine};
+
+% ======================================================================
+% MAIN BODY — RIGHT COLUMN: BANKING CORE, OTP & ENCRYPTED DATA
+% ======================================================================
+\node[card=teal, text width=4.6cm, anchor=north] (banking) at (7.5, 6.45) {
+    \textbf{\color{teal}Atomic Banking Settlement}\\[3pt]
+    \footnotesize $\bullet$ Runs only on verified approvals\\
+    \footnotesize $\bullet$ Locked double-entry Debit / Credit
+};
+
+\node[card=navy, text width=4.6cm, below=11mm of banking] (otp) {
+    \textbf{\color{navy}Out-of-Band OTP \& Alerts}\\[3pt]
+    \footnotesize $\bullet$ Sends 6-digit email verification codes\\
+    \footnotesize $\bullet$ Handles customer confirm / deny actions
+};
+
+\node[db=navy, minimum width=4.6cm, minimum height=1.65cm, below=12mm of otp] (maindb) {
+    \textbf{\color{navy}Encrypted Database \& Audit Log}\\[2pt]
+    \footnotesize Accounts, ledgers \& immutable receipts\\[-1pt]
+    \footnotesize Encrypted baselines + signed seals\\[-1pt]
+    \footnotesize Tamper-evident security event chain
+};
+
+\node[card=indigo, text width=4.6cm, below=10mm of maindb] (adaptive) {
+    \textbf{\color{indigo}Adaptive Profile Governance}\\[3pt]
+    \footnotesize $\bullet$ Gradual drift updates (6h cooldown)\\
+    \footnotesize $\bullet$ Large shifts require admin approval
+};
+
+\begin{scope}[on background layer]
+    \node[zone=slate, fill=slatesoft, fit=(banking)(otp)(maindb)(adaptive), inner ysep=11pt] (zone_data) {};
+\end{scope}
+\node[zonelbl=slate, anchor=west] at ($(zone_data.north west)+(4mm,0)$)
+    {Banking, Notifications \& Storage};
+
+% ======================================================================
+% CLEAN NON-COLLIDING FLOW ARROWS
+% ======================================================================
+% Offline models -> Gate 2 (clean vertical drop down open corridor x=3.55)
+\draw[dconn, color=indigo] (artifacts.south) -- (7.5, 7.6) -| (3.55, 2.0) |- ([yshift=2mm]gate2.east);
+\node[lbl, text=indigo] at (3.55, 7.25) {Loaded at\\startup};
+
+% Left Column -> Center Column (wide [-5.0, -2.8] gutter)
+\draw[conn] (customer.east) -- (gateway.west)
+    node[midway, above, lbl] {Transfer +\\typing rhythm};
+\draw[conn, color=teal] (customer.south) -- (agent.north)
+    node[midway, right, lbl, text=teal] {Deep link};
+\draw[conn, color=teal] (agent.east) -- (gate1.west)
+    node[midway, above, lbl, text=teal] {Signed hardware\\\& OS telemetry};
+\draw[dconn] (admin.east) -| (-3.9, 5.15) |- ([yshift=-5mm]gateway.west);
+\node[lbl] at (-3.9, -0.35) {Reviews \&\\approvals};
+
+% Vertical server pipeline
+\draw[conn] (gateway.south) -- (gate1.north);
+\draw[conn, color=teal] (gate1.south) -- (gate2.north)
+    node[midway, right, lbl, text=teal] {Device verified};
+\draw[conn, color=indigo] (gate2.south) -- (policy.north)
+    node[midway, right, lbl, text=indigo] {Risk scores};
+
+% Center Column -> Right Column (clean outer gutter track x = 4.35, zero notches!)
+\draw[conn, color=teal] ([yshift=5mm]policy.east) -- ++(1.75, 0) |- (banking.west);
+\node[lbl, text=teal] at (4.35, 5.05) {Approved};
+
+\draw[conn] ([yshift=1.5mm]policy.east) -- ++(1.75, 0) |- (otp.west);
+\node[lbl] at (4.35, 2.85) {Step-up\\OTP};
+
+\draw[conn] ([yshift=-2.5mm]policy.east) -- ++(1.75, 0) |- (maindb.west);
+\node[lbl] at (4.35, 0.35) {Audit\\write};
+
+\draw[dconn, color=indigo] ([yshift=-6.5mm]policy.east) -- ([yshift=-6.5mm]policy.east -| adaptive.west);
+\node[lbl, text=indigo] at (3.95, -1.65) {Safe drift check};
+
+% Clean outer-right connection from Banking Settlement -> Encrypted Database (zero box overlap!)
+\draw[conn] (banking.east) -- (10.35, 5.7) |- (maindb.east);
+\draw[dconn] (adaptive.north) -- (maindb.south);
+
+\end{tikzpicture}
+\end{document}

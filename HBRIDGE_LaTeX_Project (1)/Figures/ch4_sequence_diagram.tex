@@ -1,0 +1,101 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usetikzlibrary{arrows.meta,positioning,backgrounds,calc}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{navysoft}{RGB}{242, 246, 251}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{slate}{RGB}{55, 65, 81}
+\definecolor{amber}{RGB}{165, 85, 15}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    head/.style={
+        draw=#1!80, line width=0.85pt, rounded corners=3pt, fill=white,
+        minimum width=3.1cm, minimum height=0.85cm, align=center,
+        font=\footnotesize\bfseries, text=#1
+    },
+    lifeline/.style={dashed, line width=0.75pt, color=slate!55},
+    msg/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, color=navy},
+    ret/.style={-{Stealth[length=2.2mm,width=1.5mm]}, dashed, line width=0.8pt, color=slate!80},
+    mlbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=slate}
+]
+
+\node[font=\large\bfseries, text=navy] at (7.4, 1.35)
+    {H-BRIDGE Transaction Verification Sequence Diagram};
+
+% 5 Lifelines spaced evenly by 3.7cm
+\node[head=navy]   (L1) at (0.0, 0)   {Customer\\Web UI};
+\node[head=navy]   (L2) at (3.7, 0)   {FastAPI\\Server};
+\node[head=teal]   (L3) at (7.4, 0)   {Windows\\Endpoint Agent};
+\node[head=indigo] (L4) at (11.1, 0)  {Dual-Gate\\AI Engine};
+\node[head=slate]  (L5) at (14.8, 0)  {Encrypted\\Database};
+
+\foreach \L/\x in {L1/0.0, L2/3.7, L3/7.4, L4/11.1, L5/14.8} {
+    \draw[lifeline] (\L.south) -- (\x, -12.6);
+}
+
+% Message Steps (clean vertical cadence, 0.85cm step)
+% Step 1
+\draw[msg] (0.0, -1.1) -- (3.7, -1.1)
+    node[midway, above, mlbl] {1. Submit wire + timing};
+% Step 2
+\draw[msg] (3.7, -1.85) -- (14.8, -1.85)
+    node[pos=0.5, above, mlbl] {2. Store pending tx + SHA-256 digest + 180s challenge};
+% Step 3
+\draw[ret] (3.7, -2.55) -- (0.0, -2.55)
+    node[midway, above, mlbl] {3. Return agent URI};
+% Step 4
+\draw[msg, color=teal] (0.0, -3.25) -- (7.4, -3.25)
+    node[pos=0.5, above, mlbl, text=teal] {4. Launch \texttt{hbridge-agent://verify?challenge=...}};
+% Step 5
+\draw[msg, color=teal] (7.4, -3.95) -- (3.7, -3.95)
+    node[midway, above, mlbl, text=teal] {5. Fetch challenge bundle};
+% Step 6
+\draw[ret, color=teal] (3.7, -4.6) -- (7.4, -4.6)
+    node[midway, above, mlbl, text=teal] {6. Nonce + tx\_digest};
+% Step 7 (Self-call on Agent)
+\draw[msg, color=teal] (7.4, -5.2) -- (8.3, -5.2) -- (8.3, -5.65) -- (7.4, -5.65);
+\node[right, mlbl, text=teal, align=left] at (8.35, -5.42)
+    {7. Read WMI IDs \& OS load;\\[-1pt]Ed25519 sign with DPAPI key};
+% Step 8
+\draw[msg, color=teal] (7.4, -6.25) -- (3.7, -6.25)
+    node[midway, above, mlbl, text=teal] {8. Submit signed evidence};
+% Step 9
+\draw[msg] (3.7, -6.95) -- (14.8, -6.95)
+    node[pos=0.5, above, mlbl] {9. Consume nonce + verify agent signature};
+% Step 10
+\draw[msg, color=indigo] (3.7, -7.65) -- (11.1, -7.65)
+    node[pos=0.5, above, mlbl, text=indigo] {10. Evaluate Gate 1 (hardware) $\rightarrow$ Gate 2 (23D + 8D $\rightarrow$ 31D)};
+
+% ALT Decision Frame
+\draw[draw=indigo!70, line width=0.8pt, rounded corners=2pt] (-0.5, -12.15) rectangle (15.3, -8.15);
+\node[fill=indigo!12, draw=indigo!70, anchor=north west, font=\scriptsize\bfseries, text=indigo, inner sep=2.5pt]
+    at (-0.5, -8.15) {alt [Policy Decision Outcomes]};
+
+% Branch A: Verified APPROVED
+\draw[ret, color=teal] (11.1, -8.85) -- (3.7, -8.85)
+    node[pos=0.5, above, mlbl, text=teal] {11a. [Gate 1 OK \& Score Authentic] $\rightarrow$ \textbf{APPROVED}};
+\draw[msg, color=teal] (3.7, -9.45) -- (14.8, -9.45)
+    node[pos=0.5, above, mlbl, text=teal] {Execute double-entry ledger + bounded EWMA drift check};
+
+\draw[dashed, color=slate!55] (-0.5, -9.8) -- (15.3, -9.8);
+
+% Branch B: Step-Up OTP
+\draw[ret, color=amber] (11.1, -10.35) -- (3.7, -10.35)
+    node[pos=0.5, above, mlbl, text=amber] {11b. [Moderate Deviation] $\rightarrow$ \textbf{STEP\_UP\_REQUIRED} (Email 6-digit OTP)};
+\draw[msg, color=amber] (0.0, -10.95) -- (3.7, -10.95)
+    node[midway, above, mlbl, text=amber] {Submit OTP $\rightarrow$ Settle if valid};
+
+\draw[dashed, color=slate!55] (-0.5, -11.3) -- (15.3, -11.3);
+
+% Branch C: Gate 1 Fail
+\draw[ret, color=red!75!black] (11.1, -11.8) -- (0.0, -11.8)
+    node[pos=0.5, above, mlbl, text=red!75!black] {11c. [Gate 1 Hardware Mismatch / Unknown PC] $\rightarrow$ \textbf{REJECTED} (No balance change)};
+
+\end{tikzpicture}
+\end{document}

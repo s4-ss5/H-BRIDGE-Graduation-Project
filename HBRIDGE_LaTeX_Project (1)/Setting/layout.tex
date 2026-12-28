@@ -1,0 +1,82 @@
+%======================================================================
+% Setting/layout.tex — Page Layout, Colors, Headers, and Custom Macros
+%======================================================================
+
+% Brand / Accent Colors
+\definecolor{iuttblue}{RGB}{0, 82, 147}
+\definecolor{slateink}{RGB}{35, 45, 55}
+
+% Hyperlink Configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=iuttblue,
+    urlcolor=iuttblue,
+    pdftitle={H-BRIDGE Graduation Project Report},
+    pdfauthor={Ali Al-Hawani, Abdulrahim Ghalib, Tariq Al-Akwa, Sari Al-Awadhi, Amr Al-Jamrah, Abdulrahman Al-Wajeeh}
+}
+
+% Line Spacing & Paragraph Breathing
+\setstretch{1.15}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+% Table Column Types for Wrapping
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\Centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Z}{>{\Centering\arraybackslash}X}
+
+% Multi-line table headings (\tableheadtwo takes two short lines)
+\newcommand{\tablehead}[1]{\makecell[l]{\textbf{#1}}}
+\newcommand{\tableheadc}[1]{\makecell[c]{\textbf{#1}}}
+\newcommand{\tableheadtwo}[2]{\makecell[l]{\textbf{#1}\\\textbf{#2}}}
+\newcommand{\tableheadthree}[3]{\makecell[l]{\textbf{#1}\\\textbf{#2}\\\textbf{#3}}}
+
+% Header & Footer Styling
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Plain style for chapter first pages
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% Table Styling
+\captionsetup[table]{
+    labelfont=bf,
+    textfont=small,
+    justification=centering,
+    singlelinecheck=false,
+    skip=8pt
+}
+\captionsetup[figure]{skip=6pt}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{8pt}
+
+% Consistent spacing and font size inside every table
+\AtBeginEnvironment{table}{%
+    \small
+    \renewcommand{\arraystretch}{1.18}%
+    \setlength{\tabcolsep}{4pt}%
+}
+\AtBeginEnvironment{longtable}{%
+    \footnotesize
+    \renewcommand{\arraystretch}{1.18}%
+    \setlength{\tabcolsep}{3pt}%
+}
+\AtBeginEnvironment{xltabular}{%
+    \footnotesize
+    \renewcommand{\arraystretch}{1.18}%
+    \setlength{\tabcolsep}{3pt}%
+}
+
+% Inline Code Macro
+\newcommand{\code}[1]{\texttt{#1}}

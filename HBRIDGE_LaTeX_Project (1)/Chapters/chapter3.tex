@@ -1,0 +1,717 @@
+%======================================================================
+% Chapters/chapter3.tex
+%======================================================================
+\chapter{System Analysis, Data Collection, and Requirements}
+
+\section{Introduction}
+
+The H-BRIDGE system bridges two interdependent technical domains: Artificial Intelligence research and enterprise application engineering. Neither domain can fulfill the verification mandate in isolation:
+
+\begin{itemize}
+    \item \textbf{The AI Requirements:} Define the benchmark datasets, preprocessing transformations, 31-dimensional feature vector, machine-learning models, and evaluation protocols needed to determine whether an in-flight transaction is consistent with the legitimate user and device (Chapters~1 and~2).
+    \item \textbf{The Application Requirements:} Define the client-side data collectors, native host Windows agent, cryptographic key protection, atomic double-entry banking ledgers, and responsive user interfaces that execute verification decisions in real time.
+\end{itemize}
+
+An AI model that meets theoretical accuracy targets but introduces excessive inference latency cannot be deployed in a live financial workflow; conversely, a banking application lacking a mathematically validated multimodal model possesses no intelligence to prevent session hijacking. Therefore, both dimensions are specified in unison and linked through an authoritative Application Programming Interface (API) contract (Section~3.5).
+
+\subsection*{Organization of the Chapter}
+
+\begin{itemize}
+    \item \textbf{Section 3.2} specifies the datasets, the 31-dimensional feature vector, sensor availability policies, and data partitioning protocols.
+    \item \textbf{Section 3.3} formalizes the system's Functional Requirements across Application (AFR) and AI Model (MFR) boundaries.
+    \item \textbf{Section 3.4} specifies Non-Functional Requirements (NFR) governing performance budgets, model lifecycle, security, compliance, and integration (INT).
+    \item \textbf{Section 3.5} provides the complete API specification, including endpoint definitions, input/output schemas, standardized error codes, the authoritative decision truth table, and the host-system integration walkthrough.
+    \item \textbf{Section 3.6} details the architectural analysis justifying server-side inference over on-device execution.
+    \item \textbf{Section 3.7} establishes the testing, evaluation, and operational drift monitoring frameworks.
+    \item \textbf{Section 3.8} outlines deployment, containerization, and DevOps specifications.
+    \item \textbf{Section 3.9} details the team composition and technical skills required to deliver the system.
+    \item \textbf{Section 3.10} establishes the formal Acceptance Criteria and project deliverables.
+\end{itemize}
+
+\subsection*{Conventions \& Priority Scheme}
+
+Requirements throughout this chapter utilize standardized identifiers:
+
+\begin{itemize}
+    \item \textbf{AFR-xx:} Application Functional Requirements
+    \item \textbf{MFR-xx:} Machine Learning Functional Requirements
+    \item \textbf{NFR-xx:} Non-Functional \& Quality Requirements
+    \item \textbf{INT-xx:} System Integration Requirements
+\end{itemize}
+
+Each requirement is assigned a priority based on the standard MoSCoW classification:
+
+\begin{itemize}
+    \item \textbf{Must:} Essential capability required for the core verification and transaction workflow to function.
+    \item \textbf{Should:} High-priority feature expected in production, but the core verification loop can execute without it.
+    \item \textbf{Could:} Optional enhancement or future capability that enriches monitoring or operational flexibility.
+\end{itemize}
+
+Numerical values presented in Section~3.4 represent concrete design budgets to be verified empirically during acceptance testing.
+
+\section{Data Collection \& Dataset Specifications}
+
+\subsection{BHS Dataset}
+
+To train and evaluate the Behavioral Human Signature (BHS) models on realistic desktop financial interactions, H-BRIDGE utilizes the public \textbf{Behaviour Biometrics Dataset}~\cite{mendeley2021}, published on Mendeley Data.
+
+\begin{table}[!htbp]
+\centering
+\caption{Specification of the Public BHS Benchmark Dataset}
+\label{tab:bhs_dataset}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Property} & \textbf{Specification} \\
+\midrule
+\textbf{Dataset Source} & Mendeley Data, doi: \code{10.17632/fnf8b85kr6.1}~\cite{mendeley2021} \\
+\textbf{Participant Count} & 88 human subjects \\
+\textbf{Session Structure} & 1 experimental recording session per participant (88 unique sessions) \\
+\textbf{Trial Instances} & 20 data-entry instances per session (1,760 total transaction instances):
+\begin{itemize}[leftmargin=1.2em, nosep, topsep=2pt, itemsep=0pt, parsep=0pt]
+    \item 10 genuine/legitimate trials per participant
+    \item 10 illegitimate/impostor trials per participant
+\end{itemize} \\
+\textbf{Data-Entry Task} & Realistic entry of 16-digit credit card numbers, expiration dates, and cardholder details within a desktop graphical user interface \\
+\textbf{Captured Modalities} & Keystroke dynamics (timing intervals), mouse dynamics, and touchscreen interactions \\
+\textbf{Data Formats} & Raw microsecond-timestamped JSON event files and processed tabular feature representations in JSON and spreadsheet (XLSX) formats \\
+\textbf{Ground-Truth Labels} & Binary: Legitimate = 1, Illegitimate = 0. Illegitimate instances consist of other subjects entering identical card credentials under adversarial simulation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{BDS Data \& Sensor Availability Policy}
+
+The Behavioral Device Signature (BDS) describes the physical and operational characteristics of the client workstation. Because modern browser security sandboxes prohibit JavaScript from accessing physical hardware serials or low-level kernel counters, BDS telemetry is collected by the H-BRIDGE native Windows agent executing via Windows Management Instrumentation (WMI) and Common Information Model (CIM) providers.
+
+\begin{table}[!htbp]
+\centering
+\caption{BDS Hardware and Operational Telemetry Field Groups}
+\label{tab:bds_fields}
+\begin{tabularx}{\linewidth}{@{}L{0.18\linewidth}L{0.26\linewidth}L{0.11\linewidth}Y@{}}
+\toprule
+\tablehead{Group} & \tablehead{Field Examples} & \tablehead{Nature} & \tablehead{Purpose in Verification} \\
+\midrule
+\textbf{Platform Identifiers} & SMBIOS System UUID, Motherboard Serial Number, BIOS Firmware Serial and Version~\cite{dmtf2023} & Static & Deterministic hardware consistency check (Gate 1); zero-tolerance matching \\
+\textbf{Component Properties} & Processor Model \& Stepping, Physical Storage Controller Serial, Dedicated GPU PCI ID~\cite{laor2022}, Primary MAC Address & Static & Secondary deterministic silicon verification (Gate 1) \\
+\textbf{Operating System Telemetry} & CPU Processor Utilization (\%), CPU Package Temperature ($^\circ$C), Virtual Memory Working Set (\%), Estimated TDP Power Draw~\cite{botvinnik2023} & Dynamic & Workload anomaly detection (Gate 2); continuous state verification against physical workstation baseline (RAM: $60.0\% \pm 18.0\%$, CPU: $25.0\% \pm 22.0\%$) \\
+\textbf{Collection Metadata} & Microsecond Timestamp, Pseudonymous Device ID, OS Version/Build, Agent Execution Status (\code{complete}, \code{partial}, \code{failed}) & Control & Cryptographic payload attestation, freshness verification, and audit logging \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Collection Governance Rules and Sensor Availability (ADR-08):}
+
+\begin{enumerate}
+    \item \textbf{Informed User Consent:} Device telemetry is captured only after the user explicitly registers the workstation during the account enrollment wizard.
+    \item \textbf{Pseudonymization \& Cryptographic Hashing:} Raw hardware strings (e.g., motherboard serials and MAC addresses) are never stored in plain text; they are cryptographically salted and hashed using SHA-256 before database persistence.
+    \item \textbf{Hardware Root of Trust \& Signing:} The Windows agent generates an asymmetric Ed25519 key pair, sealing the private key using the Windows Data Protection API (DPAPI). All BDS telemetry submissions are cryptographically signed.
+    \item \textbf{TPM Information Boundary:} While the presence of a Trusted Platform Module (TPM 2.0) is recorded as a platform indicator, it is utilized as an informational security sentinel rather than a cryptographically attested endorsement certificate~\cite{tcg2019}.
+    \item \textbf{Honest Sentinel Policy (ADR-08):} Advanced physical measurements---specifically CPU package temperature and estimated CPU package power---are hardware-, driver-, and permission-dependent on Windows systems. If these sensors are unavailable on a user's machine, the host agent explicitly reports their status as \code{NOT\_APPLICABLE} with a \code{None} value. The verification engine assigns them a neutral deviation ($Z = 1.0$), ensuring that unmeasurable sensors are never populated with fabricated or synthetic numbers.
+\end{enumerate}
+
+\subsection{Two-Stage Evaluation and the Hybrid Dataset}
+
+Because public biometrics repositories rarely capture paired human behavioral biometrics and host machine telemetry from the same physical computer session, H-BRIDGE establishes a \textbf{two-stage research evaluation protocol}:
+
+\begin{enumerate}
+    \item \textbf{Stage 1: Independent Benchmark Evaluations}
+    \begin{itemize}
+        \item \textit{BHS Benchmark:} Evaluates keystroke and mouse anomaly detection exclusively on the public 88-subject Behaviour Biometrics Dataset~\cite{mendeley2021}.
+        \item \textit{BDS Benchmark:} Evaluates device workload anomaly detection on the 29,432-sample workstation telemetry dataset (\code{bds\_device\_telemetry\_sample.csv}), which was synthetically generated using hardware model baselines to model authentic and high-load/anomalous desktop operating states.
+    \end{itemize}
+    \item \textbf{Stage 2: Hybrid Integration Evaluation (Constructed Association)}
+    \begin{itemize}
+        \item BHS interaction observations from the benchmark corpus are systematically joined with BDS host telemetry records across four standardized operational scenarios:
+    \end{itemize}
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Hybrid Dataset Pairing Scenarios and Verification Truth Matrix}
+\label{tab:hybrid_scenarios}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lL{0.14\linewidth}L{0.15\linewidth}L{0.15\linewidth}YL{0.14\linewidth}@{}}
+\toprule
+\tableheadtwo{Scenario}{ID} & \tableheadtwo{Scenario}{Name} & \tableheadtwo{User}{Identity} & \tableheadtwo{Device}{Identity} & \tableheadtwo{Operational}{Context} & \tableheadtwo{Target}{Decision} \\
+\midrule
+\textbf{SC-1} & Genuine Transaction & Enrolled Account Owner & Registered Client Device & Legitimate user operating their trusted workstation & \code{ALLOW} \\
+\textbf{SC-2} & Impostor Human & Unauthorized Individual & Registered Client Device & Physical session takeover on an unlocked computer~\cite{legg2017} & \code{REJECT} or \code{CONFIRM} \\
+\textbf{SC-3} & Impostor Device & Enrolled Account Owner & Unregistered Client Device & Stolen credentials or session token replay from attacker machine & \code{REJECT} or \code{CONFIRM} \\
+\textbf{SC-4} & Dual Impostor & Unauthorized Individual & Unregistered Client Device & Automated credential stuffing / botnet transfer attempt & \code{REJECT} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Explicit Limitation Statement:} The hybrid evaluation measures the discrimination and classification capability of the feature-level fusion engine under constructed cross-modal associations. It serves as an architectural integration benchmark and simulation, not as evidence of natural co-recorded correlation between human biometrics and host machine telemetry.
+
+\subsection{Preprocessing \& The 31-Dimensional Feature Vector}
+
+Incoming telemetry is processed through an automated pipeline: validation, noise cleaning, Z-score normalization with variance floors, and feature concatenation.
+
+Table~\ref{tab:features_ch3} defines the complete 31-dimensional feature vector ($X_{\text{hybrid}} \in \mathbb{R}^{31}$) evaluated by the fusion model:
+
+\begin{xltabular}{\linewidth}{@{}r L{0.24\linewidth} L{0.06\linewidth} L{0.09\linewidth} L{0.17\linewidth} L{0.19\linewidth} Y@{}}
+\caption{Complete 31-Dimensional Feature Specification}
+\label{tab:features_ch3}\\
+\toprule
+\tableheadc{Index} & \tableheadtwo{Feature}{Name} & \tablehead{Source} & \tableheadtwo{Data}{Type} & \tableheadtwo{Extraction}{Method} & \tableheadtwo{Normalization \&}{Preprocessing} & \tableheadtwo{Missing-Value}{Policy} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l}{\textit{Table \ref{tab:features_ch3} -- Continued from previous page}}\\
+\toprule
+\tableheadc{Index} & \tableheadtwo{Feature}{Name} & \tablehead{Source} & \tableheadtwo{Data}{Type} & \tableheadtwo{Extraction}{Method} & \tableheadtwo{Normalization \&}{Preprocessing} & \tableheadtwo{Missing-Value}{Policy} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r@{}}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+1 & \textbf{Mean Key Hold Duration} & BHS & Numeric (s) & Mean key hold duration ($t_{\text{keyup}} - t_{\text{keydown}}$) & Z-score deviation against user profile ($\mu, \sigma$) with empirical variance floor ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if no keys \\
+2 & \textbf{Key Hold Duration Std.\ Dev.} & BHS & Numeric (s) & Standard deviation of key hold durations & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.050$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ keys \\
+3 & \textbf{Median Key Hold Duration} & BHS & Numeric (s) & Median key hold duration (robust central tendency) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if no keys \\
+4 & \textbf{Key Hold Duration IQR} & BHS & Numeric (s) & Interquartile range ($Q_3 - Q_1$) of key hold durations & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if $< 2$ keys \\
+5 & \textbf{Mean Inter-Key Flight Latency} & BHS & Numeric (s) & Mean inter-key transition latency ($t_{\text{keydown},i+1} - t_{\text{keyup},i}$) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.200$) & Impute neutral $Z = 1.0$ if no transitions \\
+6 & \textbf{Inter-Key Flight Std.\ Dev.} & BHS & Numeric (s) & Standard deviation of inter-key transition latencies & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.250$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ transitions \\
+7 & \textbf{Median Inter-Key Flight Latency} & BHS & Numeric (s) & Median inter-key flight latency & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.150$) & Impute neutral $Z = 1.0$ if no transitions \\
+8 & \textbf{Inter-Key Flight IQR} & BHS & Numeric (s) & Interquartile range of inter-key flight latencies & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.200$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ transitions \\
+9 & \textbf{Overlapping Keystroke Ratio} & BHS & Numeric (ratio) & Proportion of near-zero flight transitions (overlapping keys) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.050$) & Neutral $Z = 0.0$ if no transitions \\
+10 & \textbf{Active Keystroke Rate} & BHS & Numeric (keys/s) & Active keystroke rate (burst-adjusted typing speed) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ if no input \\
+11 & \textbf{Total Active Typing Duration} & BHS & Numeric (s) & Cumulative active typing duration across transaction fields & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no input \\
+12 & \textbf{Mean Dwell-to-Flight Ratio} & BHS & Numeric (ratio) & Ratio of mean dwell duration to mean flight duration & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.15$) & Impute neutral $Z = 1.0$ if zero flight \\
+13 & \textbf{Mean Cursor Stroke Distance} & BHS & Numeric (px) & Mean cursor stroke trajectory displacement distance & Z-score deviation against user profile ($\sigma_{\text{floor}} = 150.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+14 & \textbf{Cursor Distance Std.\ Dev.} & BHS & Numeric (px) & Standard deviation of mouse stroke trajectory lengths & Z-score deviation against user profile ($\sigma_{\text{floor}} = 120.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+15 & \textbf{Cumulative Cursor Distance} & BHS & Numeric (px) & Cumulative cursor travel distance during form navigation & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if mouse unused \\
+16 & \textbf{Mean Cursor Stroke Velocity} & BHS & Numeric (px/s) & Mean cursor velocity during active pointer strokes & Z-score deviation against user profile ($\sigma_{\text{floor}} = 180.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+17 & \textbf{Cursor Velocity Std.\ Dev.} & BHS & Numeric (px/s) & Standard deviation of cursor stroke velocities & Z-score deviation against user profile ($\sigma_{\text{floor}} = 140.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+18 & \textbf{Mean Trajectory Straightness} & BHS & Numeric (ratio) & Mean trajectory straightness ratio (displacement / arc length) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.15$) & Impute neutral $Z = 1.0$ if mouse unused \\
+19 & \textbf{Cursor Stroke Movement Count} & BHS & Numeric (count) & Total count of segmented cursor stroke movements & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if mouse unused \\
+20 & \textbf{Key-Hold Event Count} & BHS & Numeric (count) & Total count of key-press dwell intervals & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no keys \\
+21 & \textbf{Inter-Key Transition Count} & BHS & Numeric (count) & Total count of inter-key flight intervals & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no transitions \\
+22 & \textbf{BHS Manhattan Distance ($L_1$)} & BHS & Numeric (float) & $\sum_{i=1}^{21} Z_i$ across normalized BHS deviation features & Appended summary deviation metric & Computed from available features \\
+23 & \textbf{BHS Euclidean Distance ($L_2$)} & BHS & Numeric (float) & $\sqrt{\sum_{i=1}^{21} Z_i^2}$ across normalized BHS deviation features & Appended summary deviation metric & Computed from available features \\
+24 & \textbf{CPU Temperature Z-Score} & BDS & Numeric (float) & CPU package temperature ($^\circ$C) via host agent & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ (Not Applicable) \\
+25 & \textbf{CPU Utilization Z-Score} & BDS & Numeric (float) & Total CPU utilization percentage (\%) via OS process telemetry & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 2.0$) & Impute neutral $Z = 1.0$ if unreadable \\
+26 & \textbf{System Load Average Z-Score} & BDS & Numeric (float) & Operating system run-queue load average & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 0.5$) & Impute neutral $Z = 1.0$ if unreadable \\
+27 & \textbf{Virtual Memory Usage Z-Score} & BDS & Numeric (float) & Virtual memory RAM working set percentage (\%) & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ if unreadable \\
+28 & \textbf{Battery Level Z-Score} & BDS & Numeric (float) & Battery charge percentage or AC power state & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ for AC desktop \\
+29 & \textbf{CPU Power Draw Z-Score} & BDS & Numeric (float) & Estimated CPU package power draw (Watts) & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.5$) & Impute neutral $Z = 1.0$ (Not Applicable) \\
+30 & \textbf{BDS Manhattan Distance ($L_1$)} & BDS & Numeric (float) & $\sum_{j=24}^{29} Z_j$ across normalized BDS telemetry deviations & Appended summary deviation metric & Computed from available features \\
+31 & \textbf{BDS Euclidean Distance ($L_2$)} & BDS & Numeric (float) & $\sqrt{\sum_{j=24}^{29} Z_j^2}$ across normalized BDS telemetry deviations & Appended summary deviation metric & Computed from available features \\
+\end{xltabular}
+
+\textit{Gate 1 Separation:} Static hardware indicators (SMBIOS UUID, motherboard serial, BIOS serial, CPU model, and TPM presence) are \textbf{never} treated as continuous numeric features in the 31-dimensional vector. They are evaluated independently by \textbf{Gate 1} (\code{static\_bds\_service.py}) using deterministic string matching and anti-spoofing rules.
+
+\subsubsection{Cross-Task Normalization and Variance Preservation}
+
+A critical research finding in behavioral biometrics is that human typing dynamics naturally vary across different user interface tasks:
+
+\begin{enumerate}
+    \item \textbf{Empirical Intra-User Variance Floors:} When a reference profile is generated from limited enrollment interactions (e.g., a single calibration paragraph), sample variance collapses to zero. Standard deviation floors ($\sigma_{\text{floor}}$) derived from the 1,760-session Mendeley dataset prevent artificial Z-score blowouts.
+    \item \textbf{Consistency Softening Rule:} During structured transaction authoring (such as typing bank account numbers and amounts), legitimate humans frequently exhibit \textit{more consistent} typing (lower standard deviation and IQR) than during free-form paragraph entry. Rather than treating lower variance as a statistical anomaly, the H-BRIDGE feature normalization engine applies a soft-penalty factor ($Z_{\text{adjusted}} = 0.5 \times Z_{\text{raw}}$) when observed variance is lower than the reference baseline for dispersion features (\code{dwell\_std}, \code{flight\_std}, \code{flight\_iqr}).
+    \item \textbf{Task-Length Volume Invariance:} The five volume counters (\code{dwell\_count}, \code{flight\_count}, \code{total\_key\_time}, \code{traj\_sum}, \code{movement\_count}) reflect the physical length of the form dialog rather than neuromuscular timing traits. During live verification, volume Z-scores are bounded at $Z \le 0.3$ to ensure that brief transfer forms are never misclassified as fraudulent due to character count differences.
+\end{enumerate}
+
+\subsection{Data Partitioning Protocol}
+
+To ensure experimental rigor and avoid data leakage in a user-specific verification system:
+
+\begin{enumerate}
+    \item \textbf{Background Training Cohort:} A subset of participants is reserved for fitting the general Random Forest decision trees and learning multimodal feature interactions.
+    \item \textbf{Evaluation Cohort:} For each participant evaluated in the testing split:
+    \begin{itemize}
+        \item \textit{Enrollment Split:} A fixed set of legitimate observations (e.g., the first 5 legitimate trials) is used exclusively to construct the user's reference baseline ($\mu, \sigma$).
+        \item \textit{Validation Split:} Used exclusively to calibrate decision thresholds ($\tau_{\text{high}}, \tau_{\text{low}}$) and probability scaling.
+        \item \textit{Test Split:} The remaining legitimate trials and all impostor trials are reserved for final evaluation. Test observations are strictly prohibited from contributing to profile construction or normalization parameter estimation.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Dataset Limitations}
+
+\begin{itemize}
+    \item \textbf{Single-Session BHS Constraints:} The public Behaviour Biometrics Dataset~\cite{mendeley2021} provides one recording session per participant. Consequently, within-session behavioral variation can be studied, but long-term longitudinal drift cannot be observed directly from this dataset.
+    \item \textbf{Fixed-Task Scope:} The benchmark task consists of fixed-field financial card entry. While highly representative of checkout and transfer dialogs, typing dynamics may exhibit higher variance during free-form text input.
+    \item \textbf{Platform Scope:} Host BDS telemetry collection is currently implemented for Windows desktop environments; cross-platform validation across macOS and Linux remains a future objective.
+\end{itemize}
+
+\section{Functional Requirements}
+
+\subsection{Application Functional Requirements (AFR)}
+
+\begin{table}[!htbp]
+\centering
+\caption{Application Functional Requirements Matrix}
+\label{tab:afr}
+\begin{tabularx}{\linewidth}{@{}lYc@{}}
+\toprule
+\tablehead{ID} & \tablehead{Requirement Description} & \tableheadc{Priority} \\
+\midrule
+\textbf{AFR-01} & The system shall permit users to register accounts, sign in, and establish sessions using conventional authentication (username and password). & \textbf{Must} \\
+\textbf{AFR-02} & The system shall guide new users through a behavioral enrollment wizard to capture baseline BHS interaction profiles. & \textbf{Must} \\
+\textbf{AFR-03} & The system shall allow users to enroll physical desktop devices (BDS profiles) via the native host agent and bind them to their account. & \textbf{Must} \\
+\textbf{AFR-04} & The application shall passively capture keyboard and mouse timing intervals in the browser, buffering only recent interaction events without recording typed text. & \textbf{Must} \\
+\textbf{AFR-05} & The application shall intercept fund transfer submissions, executing verification synchronously before committing transactions to the banking ledger. & \textbf{Must} \\
+\textbf{AFR-06} & The application shall display real-time verification verdicts (\code{ALLOW}, \code{CONFIRM}, \code{REJECT}) alongside explicit reason categories and matching scores. & \textbf{Must} \\
+\textbf{AFR-07} & When a transaction is flagged with \code{CONFIRM}, the application shall trigger an out-of-band one-time passcode (OTP) verification modal. & \textbf{Must} \\
+\textbf{AFR-08} & A rejected or unconfirmed transaction shall automatically abort the transfer, preserve account balances, and apply policy-based security holds. & \textbf{Should} \\
+\textbf{AFR-09} & The system shall provide an account dashboard allowing users to view transaction histories, ledger balances, and verification outcomes. & \textbf{Should} \\
+\textbf{AFR-10} & The system shall provide an administrative portal enabling security officers to adjust policy thresholds ($\tau_{\text{high}}, \tau_{\text{low}}$). & \textbf{Should} \\
+\textbf{AFR-11} & The system shall enable administrators and researchers to import benchmark BHS/BDS data files for training and evaluation. & \textbf{Should} \\
+\textbf{AFR-12} & The system shall allow users to inspect enrolled devices, revoke device authorizations, and request complete erasure of behavioral profiles. & \textbf{Should} \\
+\textbf{AFR-13} & The system shall maintain an immutable, tamper-evident audit log of all verification evaluations, cryptographic signatures, and policy actions. & \textbf{Should} \\
+\textbf{AFR-14} & An administrative dashboard shall display real-time visual charts of verification volumes, decision distributions, and anomaly score trends. & \textbf{Could} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{AI Functional Requirements (MFR)}
+
+\begin{table}[!htbp]
+\centering
+\caption{AI and Model Functional Requirements Matrix (Option A Architecture)}
+\label{tab:mfr}
+\begin{tabularx}{\linewidth}{@{}lYc@{}}
+\toprule
+\tablehead{ID} & \tablehead{Requirement Description} & \tableheadc{Priority} \\
+\midrule
+\textbf{MFR-01} & The model pipeline shall train an independent BHS-only Random Forest classifier evaluating the 23-dimensional biometric deviation vector. & \textbf{Must} \\
+\textbf{MFR-02} & The model pipeline shall train an independent BDS-only Random Forest classifier evaluating the 8-dimensional telemetry deviation vector. & \textbf{Must} \\
+\textbf{MFR-03} & The model pipeline shall train a multimodal feature-level fusion Random Forest classifier evaluating the unified 31-dimensional feature vector. & \textbf{Must} \\
+\textbf{MFR-04} & The system shall build per-user and per-device reference baseline profiles ($\mu_j, \sigma_j$) from legitimate enrollment observations. & \textbf{Must} \\
+\textbf{MFR-05} & Gate 1 shall evaluate deterministic hardware consistency, verifying SMBIOS UUID, motherboard, BIOS, and CPU serials with anti-spoofing checks. & \textbf{Must} \\
+\textbf{MFR-06} & The system shall construct the 31-dimensional fused feature vector ($X_{\text{hybrid}}$), explicitly handling unreadable sensors via neutral imputation ($Z = 1.0$). & \textbf{Must} \\
+\textbf{MFR-07} & On-demand inference: the service shall verify a single transaction request and return a result through the REST API within 50~ms. & \textbf{Must} \\
+\textbf{MFR-08} & Batch inference: the service shall evaluate benchmark test splits and report FAR, FRR, EER, and ROC-AUC for BHS-only, BDS-only, and Hybrid models. & \textbf{Must} \\
+\textbf{MFR-09} & The service shall classify evidence from each modality into standard categories: consistent, suspicious, insufficient, or technical failure. & \textbf{Must} \\
+\textbf{MFR-10} & The decision engine shall map combined hardware authenticity and model probabilities to policy actions (\code{ALLOW}, \code{CONFIRM}, \code{REJECT}) via the authoritative truth table. & \textbf{Must} \\
+\textbf{MFR-11} & Model version selection: the service shall load a specified model version, and an administrator shall be able to choose the active version. & \textbf{Should} \\
+\textbf{MFR-12} & Adaptive update: profiles shall be updated using verified \code{ALLOW} observations via bounded EWMA ($\alpha = 0.10$), with logging and rollback capability. & \textbf{Should} \\
+\textbf{MFR-13} & The training pipeline shall record all random seeds, data splits, and hyperparameters to guarantee complete experimental reproducibility. & \textbf{Must} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Non-Functional \& Integration Requirements}
+
+\subsection{Performance and Resource Budgets}
+
+\begin{table}[!htbp]
+\centering
+\caption{System Performance Budgets}
+\label{tab:perf_budgets}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}lYL{0.18\linewidth}L{0.22\linewidth}@{}}
+\toprule
+\tablehead{ID} & \tablehead{Requirement Description} & \tableheadthree{Target}{Design}{Budget} & \tableheadtwo{Verification}{Method} \\
+\midrule
+\textbf{NFR-01} & Total verification turnaround latency (client request to UI decision modal) & $\le 2.0$ seconds (95th percentile) & End-to-end network timing \\
+\textbf{NFR-02} & Server-side verification processing time (feature extraction + model inference) & $\le 50$ ms (99th percentile) & Server-side execution profiling \\
+\textbf{NFR-03} & Peak transaction throughput capacity on a single standard server instance & $\ge 20$ requests per second & Load testing via Locust / ApacheBench \\
+\textbf{NFR-04} & Server hardware inference constraint & Pure CPU execution; peak RAM $\le 512$ MB & Container memory profiling \\
+\textbf{NFR-05} & Client-side runtime impact of browser listener and native Windows agent & Zero perceptible UI lag; agent CPU usage $< 1\%$ & Windows Task Manager / Chrome DevTools \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Model Lifecycle Management}
+
+\begin{itemize}
+    \item \textbf{Versioning \& Rollback (Must):} All trained models are serialized as immutable Joblib artifacts tagged with semantic version strings (e.g., \code{v1.2.0}), accompanied by their corresponding feature schemas and normalization vectors. The verification engine can instantly rollback to a prior model artifact via configuration change without requiring a server reboot.
+    \item \textbf{Probability Calibration (Should):} Random Forest probabilities are calibrated using Platt scaling (sigmoid calibration) fitted on validation data before decision thresholds are applied.
+    \item \textbf{A/B Testing Infrastructure (Could):} The verification router accepts an optional administrative \code{model\_version} parameter, allowing traffic routing between candidate models for production evaluation.
+\end{itemize}
+
+\subsection{Security and Compliance Requirements}
+
+\begin{table}[!htbp]
+\centering
+\caption{Security and Compliance Requirements Matrix}
+\label{tab:sec_reqs}
+\begin{tabularx}{\linewidth}{@{}lYc@{}}
+\toprule
+\tablehead{ID} & \tablehead{Requirement Description} & \tableheadc{Priority} \\
+\midrule
+\textbf{NFR-06} & All API endpoints shall enforce strict authentication via JWT bearer tokens and role-based access control (User, Admin, Auditor). & \textbf{Must} \\
+\textbf{NFR-07} & All communications across browser, native agent, and backend services shall enforce TLS 1.3 encryption. & \textbf{Must} \\
+\textbf{NFR-08} & Stored user profiles and baseline templates shall be encrypted at rest using AES-256-GCM with HMAC integrity validation. & \textbf{Must} \\
+\textbf{NFR-09} & Secrets and private keys shall never reside in source code; they must be sealed via Windows DPAPI on the client or environment stores on the server. & \textbf{Must} \\
+\textbf{NFR-10} & Replay Protection: Every verification request shall be bound to a single-use challenge nonce and transaction material digest (\code{tx\_digest}). & \textbf{Must} \\
+\textbf{NFR-11} & The verification endpoint shall enforce rate limiting to prevent automated brute-force or profiling attacks. & \textbf{Should} \\
+\textbf{NFR-12} & The system shall comply with GDPR data protection principles: data minimization, informed consent, and right to erasure. & \textbf{Must} \\
+\textbf{NFR-13} & Adaptive profile updates shall ingest only verified \code{ALLOW} transactions with bounded updates ($\alpha = 0.10$), preventing profile poisoning. & \textbf{Must} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Quality \& Reliability Requirements}
+
+\begin{itemize}
+    \item \textbf{Usability \& Explainability:} Step-up confirmation challenges (\code{CONFIRM}) are restricted to genuinely ambiguous transactions, accompanied by explicit explanations (e.g., \textit{``Typing cadence varied significantly from baseline''}) to prevent user prompt fatigue~\cite{podapati2025}.
+    \item \textbf{Reliability \& Graceful Degradation:} A technical failure in the local agent or verification service (e.g., database timeout or HTTP 503) is reported explicitly as \code{technical\_failure} and never misclassified as fraud. Transactions encountering technical failures remain in a \code{PENDING} state or trigger manual confirmation rather than being automatically approved.
+    \item \textbf{Maintainability:} Codebases for the frontend, backend, agent, and ML pipelines are cleanly decoupled, versioned in Git, and fully covered by automated regression test suites.
+\end{itemize}
+
+\subsection{Integration Requirements \& Transaction Lifecycle (INT)}
+
+\begin{table}[!htbp]
+\centering
+\caption{Integration Requirements Matrix}
+\label{tab:int_reqs}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\tablehead{ID} & \tablehead{Requirement Description} \\
+\midrule
+\textbf{INT-01} & The client application and backend verification service shall communicate exclusively via RESTful JSON APIs over TLS (Section~3.5). \\
+\textbf{INT-02} & The native Windows agent shall communicate with the local browser application or backend through an authenticated cryptographic channel. \\
+\textbf{INT-03} & The banking application ledger shall enforce the policy decision emitted by the verification engine without modifying or recomputing risk scores. \\
+\textbf{INT-04} & The verification microservice and banking core shall execute as decoupled modules capable of being started, updated, and tested independently. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\small
+\begin{verbatim}
+Transaction Lifecycle & Material Binding:
+1. User Submits Transfer --> 2. Create PENDING Record --> 3. Generate Material Digest (tx_digest)
+                                                                        |
+                                                                        v
+6. Ledger Commit (ALLOW) <-- 5. Decision Policy Engine <-- 4. Verify Payload (Signature + Nonce)
+   or Step-Up (CONFIRM)
+   or Rollback (REJECT)
+\end{verbatim}
+\caption{Transaction Lifecycle and Cryptographic Material Binding}
+\label{fig:tx_lifecycle}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Submission:} The user initiates a transfer in the web interface.
+    \item \textbf{Pending Registration:} The banking core creates a \code{PENDING\_VERIFICATION} transaction record.
+    \item \textbf{Material Binding:} The system computes a canonical SHA-256 digest (\code{tx\_digest}) locking the sender account, recipient account, transfer amount, and currency. A single-use challenge nonce is issued.
+    \item \textbf{Cryptographic Attestation:} The Windows agent inspects the material digest, collects hardware indicators, and signs the payload with its DPAPI-sealed Ed25519 private key.
+    \item \textbf{Verification Execution:} The backend validates the signature, consumes the nonce, checks Gate 1 hardware consistency, and evaluates the ML fusion model.
+    \item \textbf{Atomic State Transition:} If cleared (\code{ALLOW}), the transaction commits atomically; if ambiguous (\code{CONFIRM}), it holds for OTP; if rejected (\code{REJECT}) or failed (\code{TECHNICAL\_FAILURE}), balances are preserved untouched.
+\end{enumerate}
+
+\section{API \& Contract Definitions}
+
+The H-BRIDGE Verification Engine exposes a standardized RESTful API interface defining the contractual boundary between client applications and the verification core.
+
+\subsection{API Endpoints Summary}
+
+\begin{table}[!htbp]
+\centering
+\caption{H-BRIDGE REST API Endpoints Specification}
+\label{tab:api_endpoints}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}lL{0.25\linewidth}YL{0.18\linewidth}@{}}
+\toprule
+\tablehead{Method} & \tablehead{Endpoint Path} & \tablehead{Functional Purpose} & \tablehead{Required Access} \\
+\midrule
+\code{POST} & \code{/api/\allowbreak v1/\allowbreak verify} & Executes synchronous, on-demand verification for an in-flight transaction & Authenticated Application Client \\
+\code{POST} & \code{/api/\allowbreak v1/\allowbreak verify/\allowbreak batch} & Evaluates a batch of test trials for offline benchmarking and research & Security Administrator / Researcher \\
+\code{POST} & \code{/api/\allowbreak v1/\allowbreak profiles} & Enrolls baseline BHS behavioral profiles and binds registered BDS hardware & Authenticated Application Client \\
+\code{POST} & \code{/api/\allowbreak v1/\allowbreak profiles/\allowbreak \{user\_\allowbreak id\}/\allowbreak updates} & Submits trusted transaction observations to adaptively update user profiles & Verification Engine / Admin \\
+\code{DELETE} & \code{/api/\allowbreak v1/\allowbreak profiles/\allowbreak \{user\_\allowbreak id\}} & Deletes all stored biometric templates and device associations (GDPR Erasure) & Enrolled User / Administrator \\
+\code{GET} & \code{/api/\allowbreak v1/\allowbreak models} & Lists all available model artifacts, versions, and deployment statuses & Administrator / Auditor \\
+\code{PUT} & \code{/api/\allowbreak v1/\allowbreak models/\allowbreak active} & Dynamically selects the active model checkpoint for live inference & Security Administrator Only \\
+\code{GET} & \code{/api/\allowbreak v1/\allowbreak health} & Emits service health metrics, model load states, and database connectivity & System Monitoring / Prometheus \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Input Schema: \code{POST /api/v1/verify}}
+
+\begin{table}[!htbp]
+\centering
+\caption{Input Payload Schema for \code{/api/v1/verify}}
+\label{tab:input_schema}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}L{0.23\linewidth}L{0.16\linewidth}cY@{}}
+\toprule
+\tablehead{Field Name} & \tablehead{Data Type} & \tableheadc{Required} & \tablehead{Description \& Validation Rules} \\
+\midrule
+\textbf{Request Identifier} & String (UUIDv4) & \textbf{Yes} & Globally unique identifier generated by client for transaction idempotency \\
+\textbf{Account Holder Identifier} & String (UUIDv4) & \textbf{Yes} & Identifier of the registered account holder submitting the transaction \\
+\textbf{Pending Transaction Identifier} & String (UUIDv4) & \textbf{Yes} & Unique identifier of the pending financial transfer record \\
+\textbf{Single-Use Challenge Nonce} & String (Base64) & \textbf{Yes} & Single-use challenge nonce issued by server to prevent replay attacks \\
+\textbf{Transaction Material Digest} & String (Hex) & \textbf{Yes} & Canonical SHA-256 hash of transaction parameters (amount, accounts, currency) \\
+\textbf{Event Capture Timestamp} & String (ISO 8601) & \textbf{Yes} & Microsecond UTC timestamp of the submission event \\
+\textbf{Agent Payload Signature} & String (Base64) & \textbf{Yes} & Ed25519 digital signature of the payload computed by local Windows agent \\
+\textbf{Behavioral Feature Vector} & Array of Floats & \textbf{Yes} & Array of 21 extracted timing intervals (dwell/flight/mouse) without typed text \\
+\textbf{Static Hardware Profile} & Object & \textbf{Yes} & Salted SHA-256 hashes of SMBIOS UUID, motherboard serial, CPU, and MAC \\
+\textbf{Dynamic System Telemetry} & Object (Nullable) & No & Optional performance metrics: CPU utilization, temperature, memory pressure \\
+\textbf{Sensor Availability Map} & Object & \textbf{Yes} & Map of sensor availability flags (e.g., CPU temperature flagged as Not Applicable) \\
+\textbf{Collection Completion Status} & String & \textbf{Yes} & Agent execution status reported as Complete, Partial, or Failed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Output Schema: \code{POST /api/v1/verify}}
+
+\begin{table}[!htbp]
+\centering
+\caption{Output Response Schema for \code{/api/v1/verify}}
+\label{tab:output_schema}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}L{0.24\linewidth}L{0.16\linewidth}Y@{}}
+\toprule
+\tablehead{Field Name} & \tablehead{Data Type} & \tablehead{Description} \\
+\midrule
+\textbf{Request Identifier} & String (UUIDv4) & Echoes the client's request identifier for verification correlation \\
+\textbf{Authorization Verdict} & String & Definitive policy verdict: Allow, Confirm Step-Up, or Reject \\
+\textbf{Gate 1 Hardware Outcome} & String & Deterministic hardware outcome: Verified Match, Authorized Change, Definite Mismatch, Unregistered Device, or Insufficient Evidence \\
+\textbf{Human Behavior Status} & String & Categorical human evidence rating: Consistent, Suspicious, Insufficient, or Technical Failure \\
+\textbf{Device Telemetry Status} & String & Categorical device evidence rating: Consistent, Suspicious, Insufficient, or Technical Failure \\
+\textbf{Hybrid Fusion Score} & Float ($0.0 \dots 1.0$) & Calibrated posterior probability of transaction legitimacy emitted by fusion model \\
+\textbf{Human Biometric Match Score} & Float ($0.0 \dots 1.0$) & Standalone behavioral biometric matching score against user enrollment baseline \\
+\textbf{Device Telemetry Match Score} & Float ($0.0 \dots 1.0$) & Standalone dynamic device telemetry score against enrolled baseline \\
+\textbf{Diagnostic Reason Codes} & Array of Strings & Human-readable explanation categories justifying the verdict (e.g., Keystroke Flight Anomaly) \\
+\textbf{Active Model Version} & String & Exact semantic version of the machine learning model artifact that produced the verdict \\
+\textbf{Active Policy Version} & String & Exact identifier of the security threshold policy active during evaluation \\
+\textbf{Server Processing Latency} & Integer & Total execution elapsed time within the verification microservice in milliseconds \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Authoritative Decision Policy Truth Table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Authoritative Verification Decision Truth Table}
+\label{tab:decision_truth_table}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}L{0.23\linewidth}L{0.21\linewidth}L{0.24\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Gate 1 Hardware}{Result} & \tableheadtwo{Behavioral Model}{Result} & \tablehead{Action Verdict} & \tableheadtwo{Operational Ledger}{Action} \\
+\midrule
+\code{VERIFIED\_\allowbreak MATCH} & \textbf{High Confidence} ($S_{\text{hybrid}} \ge 0.65$, $S_{\text{BHS}} \ge 0.50$, $D_{\text{BHS}} \le 5.5$) & \code{APPROVED} & Commit transfer immediately; execute atomic ledger settlement \\
+\code{VERIFIED\_\allowbreak MATCH} & \textbf{Ambiguous} ($0.35 \le S_{\text{hybrid}} < 0.65$ or cadence mismatch) & \code{STEP\_\allowbreak UP\_\allowbreak REQUIRED} & Hold transfer in \code{PENDING}; trigger priority out-of-band authorization \\
+\code{VERIFIED\_\allowbreak MATCH} & \textbf{Strong Anomaly} ($S_{\text{hybrid}} < 0.35$ and high distance) & \code{REJECTED} & Abort transfer; preserve balance; log high-priority fraud alert \\
+\code{AUTHORIZED\_\allowbreak CHANGE} (e.g.\ GPU upgraded) & Any Behavioral Result & \code{STEP\_\allowbreak UP\_\allowbreak REQUIRED} & Fail-closed: Hold transfer; require manual hardware confirmation \\
+\code{DEFINITE\_\allowbreak MISMATCH} (Hardware spoofed/changed) & Any Behavioral Result & \code{REJECTED} & Fail-closed: Immediate hard rejection; lock transfer; log critical alert \\
+\code{UNREGISTERED\_\allowbreak DEVICE} & Any Behavioral Result & \code{REJECTED} & Immediate hard rejection; require full device enrollment pairing \\
+\code{INSUFFICIENT\_\allowbreak EVIDENCE} (Agent did not run) & High Behavioral Confidence & \code{STEP\_\allowbreak UP\_\allowbreak REQUIRED} & Fail-closed: Never auto-approve without attestation; challenge user \\
+\code{TECHNICAL\_\allowbreak FAILURE} (DB timeout / 503 error) & Unknown & \code{TECHNICAL\_\allowbreak FAILURE} & Fail-closed: Hold transaction; preserve ledger state; log diagnostics \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Standardized Error Codes}
+
+\begin{table}[!htbp]
+\centering
+\caption{Standardized HTTP Status and Error Codes}
+\label{tab:error_codes}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}llY@{}}
+\toprule
+\tablehead{HTTP Status} & \tablehead{Error Code} & \tablehead{Operational Meaning \& Remediation} \\
+\midrule
+400 & \code{INVALID\_REQUEST} & Malformed JSON syntax or schema constraint violation \\
+401 & \code{UNAUTHENTICATED} & Missing, expired, or cryptographically invalid JWT bearer token \\
+403 & \code{FORBIDDEN} & Requesting role lacks permission for the specified administrative route \\
+404 & \code{PROFILE\_NOT\_FOUND} & User baseline profile or registered device ID does not exist in database \\
+413 & \code{PAYLOAD\_TOO\_LARGE} & Client payload exceeds size ceiling (e.g., excessive telemetry arrays) \\
+422 & \code{SCHEMA\_VALIDATION\_FAILED} & Input fields violate semantic constraints or out-of-range floating values \\
+429 & \code{RATE\_LIMITED} & Client exceeded maximum permitted verification requests per minute \\
+500 & \code{INTERNAL\_ERROR} & Unhandled exception encountered during feature extraction or database query \\
+503 & \code{SERVICE\_UNAVAILABLE} & Verification model is not loaded in memory or database is unreachable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Fail-Closed Guarantee:} If the verification service returns an HTTP~503 or technical exception, the banking application preserves account balances and holds the transaction in \code{PENDING\_REVIEW} rather than automatically approving on missing evidence.
+
+\subsection{Versioning Policies}
+
+\begin{itemize}
+    \item \textbf{API Versioning:} The API version is embedded explicitly in the URL path (\code{/api/v1/}). Adding backwards-compatible optional fields does not increment the major version; introducing breaking schema modifications mandates a new version path (\code{/api/v2/}).
+    \item \textbf{Model Versioning:} Models adhere to \code{MAJOR.MINOR.PATCH} semantic versioning:
+    \begin{itemize}
+        \item \textit{MAJOR:} Fundamental modification of the feature vector schema (e.g., expanding from 31 to 45 features).
+        \item \textit{MINOR:} Model retraining on updated datasets utilizing the identical feature schema.
+        \item \textit{PATCH:} Hyperparameter re-tuning or probability calibration threshold adjustments.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Host-System Integration \& Deployment Walkthrough}
+\label{sec:host_integration}
+
+Because H-BRIDGE is designed as an add-on verification middleware rather than a standalone application, an existing host platform (e.g., an online banking system, payment gateway, or enterprise portal) integrates H-BRIDGE without replacing its existing authentication or database architecture. The integration is accomplished across four modular layers:
+
+\begin{enumerate}
+    \item \textbf{Layer 1 -- Frontend Behavioral Collector SDK (Client Browser):}
+    The host web application embeds a lightweight JavaScript/TypeScript event collector inside sensitive transaction forms (such as fund transfer, wire initiation, or profile-modification pages). The collector attaches passive listeners to \code{keydown}, \code{keyup}, and \code{mousemove} events, buffering microsecond-precision timing intervals in client memory while strictly discarding character literals (Zero-Keylogging Policy). When the user initiates a submission, the collector exports the 21-element BHS summary vector (\code{bhs.features}).
+
+    \item \textbf{Layer 2 -- Endpoint Host Agent \& Local Loopback IPC (Windows 10/11):}
+    For managed Windows workstations, the user installs the lightweight H-BRIDGE user-space Windows Host Agent. When the browser prepares a sensitive transaction, it requests hardware attestation from the local agent over an authenticated loopback channel (\code{http://127.0.0.1:<port>}) protected by strict Cross-Origin Resource Sharing (CORS) policies and an ephemeral per-session token. The agent reads static hardware identifiers via WMI/CIM, samples dynamic OS telemetry via \code{psutil}, binds the payload to the server-issued \code{nonce} and \code{tx\_digest}, and signs the bundle using its DPAPI-sealed Ed25519 private key. If the local agent is absent or the transaction originates from an unmanaged browser, the host application gracefully degrades by submitting \code{bds.collection\_status = "failed"} and relying on browser-only BHS evidence coupled with mandatory Step-Up OTP (\code{CONFIRM}), preserving the Fail-Closed guarantee.
+
+    \item \textbf{Layer 3 -- Host Backend Pre-Commit Middleware (Material Binding):}
+    Inside the host platform's backend transaction controller, a pre-commit verification hook intercepts the request \textit{before} executing any database settlement:
+    \begin{enumerate}
+        \item Creates a local transaction record in state \code{PENDING\_VERIFICATION}.
+        \item Computes the canonical SHA-256 digest (\code{tx\_digest}) over the immutable transaction parameters (source account, destination account, amount, currency) and issues a single-use challenge \code{nonce}.
+        \item Dispatches a synchronous \code{POST /api/v1/verify} request over TLS~1.3 (authenticated via JWT/service token) to the containerized H-BRIDGE FastAPI microservice.
+    \end{enumerate}
+
+    \item \textbf{Layer 4 -- Atomic Ledger Enforcement \& Fail-Closed Handling:}
+    The H-BRIDGE microservice executes Gate~1 hardware validation and the 31-dimensional fusion model within $\le 50\text{ ms}$ and returns the authoritative verdict (\code{allow}, \code{confirm}, or \code{reject}) alongside calibrated scores and human-readable \code{reasons}. The host backend enforces this verdict atomically:
+    \begin{itemize}
+        \item On \code{allow}: Transitions the local record to \code{COMMITTED} and settles the ledger balances.
+        \item On \code{confirm}: Keeps the record in \code{PENDING\_VERIFICATION} and triggers the host system's out-of-band OTP verification flow.
+        \item On \code{reject}, timeout, or \code{HTTP 503}: Transitions the record to \code{ABORTED} or \code{PENDING\_REVIEW}, guaranteeing zero unauthorized balance mutations (Fail-Closed).
+    \end{itemize}
+\end{enumerate}
+
+\section{Edge vs. Server-Side Inference Decision}
+
+A foundational architectural decision in designing H-BRIDGE was selecting between \textbf{server-side inference} and \textbf{on-device (edge/in-browser) inference}. Table~\ref{tab:edge_vs_server} summarizes the comparative evaluation:
+
+\begin{table}[!htbp]
+\centering
+\caption{Architectural Evaluation: Server-Side vs. On-Device Inference}
+\label{tab:edge_vs_server}
+\begin{tabularx}{\linewidth}{@{}L{0.22\linewidth}YY@{}}
+\toprule
+\tablehead{Evaluation Criterion} & \tableheadtwo{Server-Side Inference}{(Chosen Architecture)} & \tableheadtwo{On-Device / Edge}{Inference} \\
+\midrule
+\textbf{Profile Protection \& Privacy} & \textbf{Superior:} Baseline profiles stay encrypted in enterprise database; never exposed to client & \textbf{Poor:} Sensitive user baseline profiles must be decrypted and stored on client device \\
+\textbf{Model Security \& IP Protection} & \textbf{Superior:} Model weights, decision trees, and thresholds remain private on secure server & \textbf{Poor:} Model binaries must be downloaded to browser; vulnerable to adversarial extraction \\
+\textbf{Update \& Rollback Velocity} & \textbf{Instant:} Update or rollback model artifacts globally in one central location & \textbf{Complex:} Requires pushing updates to thousands of distributed client browsers and agents \\
+\textbf{Adaptive Update Control} & \textbf{Secure:} Profile updates verified centrally; strict gating prevents poisoning & \textbf{Fragile:} High vulnerability to client-side profile tampering and poisoning attacks \\
+\textbf{Compute \& Memory Overhead} & \textbf{Zero Client Cost:} Matrix normalization runs on server CPU in $< 50\text{ ms}$ & \textbf{Variable:} Dependent on user hardware; high memory footprint in browser engine \\
+\textbf{Network \& Latency Impact} & Adds network round-trip time ($\approx 30$--$80\text{ ms}$), well within 2s budget & Lowest theoretical latency, but offset by client browser compilation delays \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Decision Justification:} H-BRIDGE adopts \textbf{centralized server-side inference}. Placing the model and reference templates on the server guarantees complete intellectual property protection, prevents clients from extracting user baseline vectors, ensures that adaptive profile updates are audited centrally against poisoning, and enables instant global model rollbacks. While on-device inference eliminates server compute overhead, the severe privacy risks and attack vulnerabilities associated with distributing sensitive biometric templates to untrusted client browsers render edge inference inappropriate for commercial banking applications.
+
+\section{Testing \& Evaluation}
+
+\subsection{Application and Integration Testing}
+
+The software implementation is verified across four distinct tiers of testing:
+
+\begin{enumerate}
+    \item \textbf{Application Unit Tests:} Validates core application mechanics: user registration, password hashing, JWT generation, browser event buffering (confirming typed text is never retained), double-entry ledger debit/credit conservation, and UI modal states.
+    \item \textbf{AI Component Unit Tests:} Validates mathematical logic: feature extraction routines, Z-score normalization with variance floors, deterministic Gate 1 hardware comparison, missing-evidence handling, and decision policy mapping.
+    \item \textbf{End-to-End Integration Tests:} Simulates complete transaction workflows from the browser and native agent, through REST endpoints, to database persistence, validating correct handling of all HTTP error codes and network timeouts.
+    \item \textbf{Adversarial \& Acceptance Tests:} Exercises the four operational scenarios (Table~\ref{tab:hybrid_scenarios}) under simulated attacks, validating that hardware spoofing and typing mismatches are reliably intercepted.
+\end{enumerate}
+
+\subsection{Model Evaluation Protocol}
+
+Model evaluation is executed in a controlled staging environment strictly adhering to zero-data-leakage protocols:
+
+\begin{itemize}
+    \item \textbf{Group-Based Splitting:} Data is partitioned using \code{GroupKFold} cross-validation grouped strictly by \code{user\_id}. Under no circumstances do observations from a test participant appear in the training or normalization folds.
+    \item \textbf{Evaluation Metrics:} Classifiers are evaluated across standard biometric criteria: Equal Error Rate (EER), False Acceptance Rate (FAR), False Rejection Rate (FRR), Precision, Recall, F1-Score, and ROC-AUC~\cite{killourhy2009}.
+    \item \textbf{Baseline Comparisons:} The hybrid 31-dimensional model is evaluated directly against BHS-only and BDS-only baselines across identical data splits to empirically measure fusion performance gains.
+    \item \textbf{Latency Benchmarking:} Feature extraction and inference times are measured across 1,000 consecutive trials to verify adherence to the sub-50ms execution budget.
+\end{itemize}
+
+\subsection{Monitoring and Drift Detection}
+
+\begin{table}[!htbp]
+\centering
+\caption{Production Monitoring and Concept Drift Surveillance Matrix}
+\label{tab:drift_monitoring}
+\begin{tabularx}{\linewidth}{@{}L{0.20\linewidth}YY@{}}
+\toprule
+\tableheadtwo{Monitored}{Dimension} & \tablehead{Detection Methodology} & \tableheadtwo{Automated Operational}{Response} \\
+\midrule
+\textbf{Input Feature Drift} & Continuous statistical monitoring comparing running mean and variance of incoming $X_{\text{hybrid}}$ against training baselines & Flag drift warning in administrator console; queue for review \\
+\textbf{Performance Drift} & Tracking longitudinal rates of user-initiated confirmation successes and false rejections & Trigger administrative alert; adjust policy thresholds ($\tau$) \\
+\textbf{Score Distribution Shifts} & Kolmogorov-Smirnov test tracking shifts in the distribution of emitted posterior probabilities ($S$) & Investigate potential population behavioral drift \\
+\textbf{Missing Telemetry Rates} & Measuring percentage of verification requests containing insufficient or failed BDS statuses & Alert systems administrator to investigate client agent failures \\
+\textbf{Service Health \& Latency} & Real-time monitoring of p95/p99 execution latency, error rates, and API throughput & Automated autoscaling; alert DevOps on duty \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Deployment \& DevOps Requirements}
+
+\begin{table}[!htbp]
+\centering
+\caption{Deployment, Infrastructure \& DevOps Specification Matrix}
+\label{tab:devops_matrix}
+\begin{tabularx}{\linewidth}{@{}L{0.20\linewidth}Yc@{}}
+\toprule
+\tableheadtwo{Operational}{Domain} & \tablehead{Requirement Specification} & \tableheadc{Priority} \\
+\midrule
+\textbf{Containerization} & The FastAPI verification engine, frontend web application, and database are packaged as multi-stage Docker containers to ensure identical runtimes. & \textbf{Must} \\
+\textbf{Container Orchestration} & Docker Compose provides standard multi-container local and staging orchestration, architected to allow seamless migration to Kubernetes. & \textbf{Could} \\
+\textbf{Application CI/CD Pipeline} & GitHub Actions pipeline executing automated linting, type-checking, and Pytest suites on every pull request prior to staging deployment. & \textbf{Should} \\
+\textbf{MLOps Pipeline} & Automated validation scripts verifying that retrained model checkpoints pass acceptance accuracy thresholds before artifact registration. & \textbf{Should} \\
+\textbf{Infrastructure as Code} & Environment configurations and container specifications version-controlled via declarative Compose/Dockerfile manifests. & \textbf{Could} \\
+\textbf{Structured Logging} & JSON-formatted application and security audit logs capturing timestamps, UUIDs, scores, and reason codes, strictly excluding PII. & \textbf{Must} \\
+\textbf{Observability \& Metrics} & Prometheus metrics endpoint exposing verification counts, latency histograms, and error rates, visualized via Grafana dashboards. & \textbf{Should} \\
+\textbf{Secret Management} & Application secrets, database passwords, and cryptographic keys injected exclusively via secure environment stores; zero secrets in code. & \textbf{Must} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Required Skills \& Team Composition}
+
+Executing a hybrid AI-application project of this breadth requires a multidisciplinary engineering team covering software development, machine learning, systems programming, and security:
+
+\begin{table}[!htbp]
+\centering
+\caption{Project Roles and Engineering Responsibilities}
+\label{tab:team_roles}
+\begin{tabularx}{\linewidth}{@{}L{0.20\linewidth}YL{0.26\linewidth}@{}}
+\toprule
+\tablehead{Role} & \tablehead{Core Responsibilities in H-BRIDGE} & \tablehead{Primary Technologies} \\
+\midrule
+\textbf{Full-Stack Developer} & Responsive React 18 UI, event listeners, double-entry banking ledger, FastAPI REST routers & React, TypeScript, FastAPI, SQLAlchemy, Tailwind CSS \\
+\textbf{Machine Learning Engineer} & BHS/BDS feature extraction, Z-score normalization, Random Forest fusion training, cross-validation & Scikit-Learn, NumPy, SciPy, Joblib, Python 3.12 \\
+\textbf{Systems \& Security Engineer} & Native Windows CIM/WMI agent, DPAPI key sealing, Ed25519 digital signatures, hardware extraction & Windows PowerShell CIM, Cryptography, Win32 APIs \\
+\textbf{MLOps \& DevOps Engineer} & Docker containerization, CI/CD automated test pipelines, model artifact versioning, Prometheus monitoring & Docker, GitHub Actions, Pytest, Uvicorn \\
+\textbf{QA \& Verification Engineer} & Automated integration suites, adversarial attack simulation, latency benchmarking & Pytest, FastAPI TestClient, Vitest \\
+\textbf{UX \& Product Designer} & High-usability transaction workflows, transparent confirmation modals, accessible security indicators & Figma, UI Accessibility Standards (WCAG 2.1) \\
+\textbf{Data \& Privacy Reviewer} & Dataset governance, GDPR compliance, data minimization, consent workflows & GDPR Art 9/22, Data Privacy Standards \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Acceptance Criteria \& Deliverables}
+
+\subsection{Acceptance Criteria}
+
+\begin{table}[!htbp]
+\centering
+\caption{System Acceptance Criteria Matrix}
+\label{tab:acceptance_criteria}
+\begin{tabularx}{\linewidth}{@{}L{0.22\linewidth}Y@{}}
+\toprule
+\tablehead{Evaluation Area} & \tablehead{Formal Acceptance Criterion} \\
+\midrule
+\textbf{Functional Application} & A registered user can log in, enroll a behavioral profile, register a device via the Windows agent, submit a transaction, and receive real-time verification verdicts (\code{ALLOW}, \code{CONFIRM}, \code{REJECT}) within the live UI. \\
+\textbf{Transaction-Triggered Execution} & Verification executes exclusively upon submission of a high-risk transaction event, maintaining zero continuous surveillance during ordinary browsing. \\
+\textbf{Model Discrimination (EER / AUC Target)} & The hybrid 31-dimensional fusion model achieved a \textbf{ROC-AUC of 0.9013} (Accuracy 81.08\%), the BHS Universal Champion achieved \textbf{ROC-AUC 0.9149} (Accuracy 85.66\%, EER 15.3\%), and the BDS Champion achieved \textbf{ROC-AUC 0.9997} (Accuracy 99.8\%) under strict \code{GroupKFold} cross-validation on evaluation benchmarks. \\
+\textbf{Deterministic Hardware Gate} & Gate 1 achieves a \textbf{0.0\% False Acceptance Rate (0.0\% FAR)} when evaluated against unauthorized physical hardware. \\
+\textbf{Latency Budget Compliance} & Total server-side verification processing time (feature extraction + normalization + inference) executes in under 50~ms ($t \le 50\text{ ms}$). \\
+\textbf{Reproducible Experimentation} & All reported experimental results, training splits, and metrics can be reproduced identically using version-tagged scripts, fixed random seeds, and artifact manifests (MFR-13). \\
+\textbf{Documented REST API} & All RESTful endpoints, request/response schemas, and error codes defined in Section~3.5 are fully implemented and verified via automated API test suites. \\
+\textbf{Security \& Privacy Enforcement} & Ed25519 digital signatures, DPAPI key sealing, TLS 1.3 transmission, and AES-256 profile encryption at rest are active and validated against tampering. \\
+\textbf{Auditability \& Observability} & Verification logs, health endpoints, and Prometheus metrics are fully operational, capturing decision distributions and reason codes without logging sensitive user input. \\
+\textbf{Automated Test Coverage} & Application unit, AI component, integration, and security test suites achieve passing status across all functional modules. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Deliverables}
+
+\begin{enumerate}
+    \item \textbf{The Production Software Application:} The fully integrated web banking platform (React frontend + FastAPI backend + double-entry ledger).
+    \item \textbf{The Native Windows Agent:} The standalone endpoint telemetry collector utilizing PowerShell CIM/WMI with DPAPI Ed25519 cryptographic signing.
+    \item \textbf{Trained Model Artifacts \& ML Codebase:} The version-controlled Joblib model artifacts, feature extractors, and reproducible training scripts.
+    \item \textbf{The Complete API Specification:} OpenAPI (Swagger) documentation and contract definitions for all verification endpoints.
+    \item \textbf{The Comprehensive Test Suite:} Automated Pytest integration and regression test suites covering normal and adversarial scenarios.
+    \item \textbf{Deployment Manifests:} Dockerfiles, Docker Compose configurations, and environment configuration templates.
+    \item \textbf{The Master Academic Report:} This formal thesis document detailing the theoretical foundations, implementation architecture, empirical evaluations, and limitations.
+\end{enumerate}

@@ -1,0 +1,56 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% Load packages and layout settings
+\input{Setting/packages}
+\input{Setting/layout}
+
+\begin{document}
+
+%======================================================================
+% FRONT MATTER (Roman Page Numbering)
+%======================================================================
+\pagenumbering{roman}
+
+\input{Front_Pages/title_page}
+\input{Front_Pages/certificate}
+\input{Front_Pages/certificate_of_approval}
+\input{Front_Pages/copyright_declaration}
+\input{Front_Pages/declaration}
+\input{Front_Pages/dedication}
+\input{Front_Pages/acknowledgments}
+\input{Front_Pages/abstract}
+
+% Table of Contents, List of Figures, List of Tables
+\clearpage
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+%======================================================================
+% MAIN BODY (Arabic Page Numbering)
+%======================================================================
+\clearpage
+\pagenumbering{arabic}
+
+\input{Chapters/chapter1}
+\input{Pagesbetweenchapters/chapter_separator}
+
+\input{Chapters/chapter2}
+\input{Pagesbetweenchapters/chapter_separator}
+
+\input{Chapters/chapter3}
+\input{Pagesbetweenchapters/chapter_separator}
+
+\input{Chapters/chapter4}
+\input{Pagesbetweenchapters/chapter_separator}
+
+%======================================================================
+% REFERENCES
+%======================================================================
+\input{References/references}
+
+\end{document}

@@ -1,0 +1,18 @@
+%======================================================================
+% Front_Pages/abstract.tex
+%======================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{plain}
+
+\vspace*{0.5cm}
+{\Huge \textbf{Abstract}}\\[1.0cm]
+
+The increasing reliance on networked computing environments and digital services for sensitive activities---such as financial payments, fund transfers, and account modifications---has exposed a critical limitation in conventional authentication mechanisms. Traditional mechanisms, including usernames, passwords, cookies, IP/MAC addresses, and session tokens, primarily verify that valid credentials or an authenticated session are in use, but they do not reliably establish whether the legitimate human is the person currently operating the legitimate device at the exact moment a sensitive transaction is requested.
+
+This research proposes, designs, and evaluates a hybrid Behavioral Device Signature (BDS) and Behavioral Human Signature (BHS) framework to close this user--device identity gap. Rather than relying on intrusive continuous monitoring throughout an entire session, the proposed approach performs \textbf{transaction-triggered verification} whenever a sensitive operation is requested. The framework captures human behavioral biometrics (keystroke timing and mouse trajectory dynamics) alongside non-privileged device and browser characteristics (WebGL execution timing, system environment, and network inter-arrival behavior). During enrollment, reference BDS and BHS profiles are constructed and protected using AES-256-GCM encryption for secure storage and transmission. When a transaction is submitted, current BDS and BHS features are extracted and integrated through a \textbf{feature-level fusion} mechanism into a unified vector representation to produce a composite risk assessment score.
+
+To accommodate the dynamic nature of human behavior (concept drift) and legitimate shifts in device characteristics over time, the framework incorporates a periodic \textbf{adaptive profile-update mechanism} (evaluated over a 3-to-4-week interval) that updates reference profiles strictly from high-trust, verified observations to prevent profile poisoning. Depending on the fused risk score and security policy, the decision module either permits the transaction transparently, triggers a step-up confirmation challenge to the legitimate user, or rejects the transaction and restricts session access.
+
+Experimental evaluation comparing the hybrid feature-level fusion model against BDS-only and BHS-only baselines demonstrates that combining human and device behavioral signatures significantly reduces the Equal Error Rate (EER), False Acceptance Rate (FAR), and False Rejection Rate (FRR) while maintaining sub-second verification latency inside a real web transaction workflow.

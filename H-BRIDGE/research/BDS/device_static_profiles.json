@@ -1,0 +1,23 @@
+{
+  "_metadata": {
+    "note": "Enrolled static hardware reference profiles for Gate 1 (deterministic device identity). The indicator values are [SYNTHETIC-DEMO-BASELINE] stand-ins for this prototype - in production they are captured by the installed Windows agent (hbridge-agent) during device enrollment and verified via Ed25519-signed payloads (spec v2.2 Part 4).",
+    "format": "device_identifier -> {device_name, enrolled_at, indicators{critical + peripheral}}",
+    "critical_indicators": ["system_uuid", "motherboard_serial", "bios_serial", "cpu_information", "tpm_identity"],
+    "peripheral_indicators": ["disk_serials", "gpu_names", "mac_addresses"],
+    "engine_reference": "BDS rule based/src/core/rule_engine.py (RULE-01 critical match, RULE-02 blacklist, RULE-D tolerance subset)"
+  },
+  "DEV_PRIMARY_DESKTOP": {
+    "device_name": "Alex's Workstation (Precision Tower)",
+    "enrolled_at": "2026-11-11",
+    "indicators": {
+      "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032",
+      "motherboard_serial": "L1HF66E4",
+      "bios_serial": "1.14.0",
+      "cpu_information": "BFEBFBFF000906EA",
+      "tpm_identity": "TPM-2.0-INFINEON-9670",
+      "disk_serials": ["S3Z8NB0Q712345"],
+      "gpu_names": ["NVIDIA GeForce RTX 3070"],
+      "mac_addresses": ["00:1A:2B:3C:4D:5E"]
+    }
+  }
+}

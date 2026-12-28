@@ -1,0 +1,92 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shadows}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{navysoft}{RGB}{242, 246, 251}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{slate}{RGB}{55, 65, 81}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    ext/.style={
+        draw=navy!80, line width=0.9pt, fill=navysoft,
+        minimum width=3.2cm, minimum height=1.0cm, align=center,
+        font=\footnotesize\bfseries, text=navy,
+        drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.09, fill=black}
+    },
+    proc/.style={
+        draw=#1!85, line width=0.85pt, rounded corners=8pt, fill=white,
+        text width=4.0cm, minimum height=1.25cm, align=center, text=slate,
+        drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.09, fill=black}
+    },
+    store/.style={
+        draw=slate!80, line width=0.85pt, fill=white,
+        minimum width=3.9cm, minimum height=0.88cm, align=center,
+        font=\scriptsize\bfseries, text=slate
+    },
+    arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, color=slate!85},
+    flbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=slate}
+]
+
+\node[font=\large\bfseries, text=navy] at (2.2, 6.6) {H-BRIDGE Level-1 Data Flow Diagram (DFD)};
+
+% External Entities (Left column x = -7.6)
+\node[ext] (E1) at (-7.6, 3.8) {Customer\\Web Browser};
+\node[ext] (E2) at (-7.6, 0.3) {Windows\\Endpoint Agent};
+\node[ext] (E3) at (-7.6, -3.6) {Security\\Administrator};
+
+% Processes (Generously spaced horizontally)
+\node[proc=navy]   (P1) at (-0.9, 3.8) {\textbf{1.0 Behavioral}\\{\textbf{Feature Extraction}}\\\scriptsize 21 Keystroke/Mouse metrics};
+\node[proc=teal]   (P2) at (-0.9, 0.3) {\textbf{2.0 Gate 1}\\{\textbf{Hardware Verification}}\\\scriptsize Signature, Seal \& 8 Serials};
+\node[proc=indigo] (P3) at (5.6, 2.0)  {\textbf{3.0 31D AI}\\{\textbf{Z-Score \& Fusion}}\\\scriptsize 23D BHS + 8D BDS $\rightarrow$ Score};
+\node[proc=navy]   (P4) at (5.6, -1.6) {\textbf{4.0 Policy Decision}\\{\textbf{\& Ledger Settlement}}\\\scriptsize Approve / Step-Up OTP / Reject};
+\node[proc=indigo] (P5) at (-0.9, -3.6){\textbf{5.0 Governed}\\{\textbf{Profile Adaptation}}\\\scriptsize 6h Rate Limit \& $\le 1.0\sigma$ Check};
+
+% Open-sided DFD Data Stores (Far right x = 12.2 & Top)
+\node[store] (D1) at (5.6, 5.1)  {\textbf{D1} \hspace{4pt} Trained \texttt{.joblib} Models};
+\node[store] (D2) at (12.2, 2.0) {\textbf{D2} \hspace{4pt} User \& Device Baselines};
+\node[store] (D3) at (12.2, -1.6){\textbf{D3} \hspace{4pt} Ledgers, Receipts \& Logs};
+
+\foreach \S in {D1, D2, D3} {
+    \draw[line width=0.9pt, color=navy] (\S.north west) -- (\S.north east);
+    \draw[line width=0.9pt, color=navy] (\S.south west) -- (\S.south east);
+    \draw[line width=0.9pt, color=navy] (\S.north west) -- (\S.south west);
+}
+
+% Data Flows (Wide clean corridors, zero box crossings)
+\draw[arr] (E1.east) -- node[above, flbl] {Key/Mouse timestamps} (P1.west);
+\draw[arr, color=teal] (E2.east) -- node[above, flbl, text=teal] {Signed WMI + OS} (P2.west);
+
+\draw[arr] (P1.east) -| (2.4, 2.55) -- ([yshift=3.5mm]P3.west);
+\node[flbl] at (2.4, 3.25) {21 BHS stats};
+
+\draw[arr, color=teal] ([yshift=3mm]P2.east) -| (2.4, 1.45) -- ([yshift=-3.5mm]P3.west);
+\node[flbl, text=teal] at (2.4, 0.95) {6 OS metrics (OK)};
+
+\draw[arr, color=indigo] (D1.south) -- node[right, flbl, text=indigo] {Model weights} (P3.north);
+\draw[arr] (D2.west) -- node[above, flbl] {Encrypted $\mu, \sigma$} (P3.east);
+
+% Static profile seal routed BELOW P2 and up clean outer right gap into D2.south!
+\draw[arr] ([xshift=6mm]P2.south) -- ++(0, -0.55) -| (9.2, 0.85) -| (D2.south)
+    node[pos=0.14, below, flbl] {Static profile seal};
+
+\draw[arr, color=indigo] (P3.south) -- node[right, flbl, text=indigo] {BHS, BDS, Hybrid} (P4.north);
+\draw[arr, color=teal] ([yshift=-3mm]P2.east) -| (2.4, -1.6) -- (P4.west);
+\node[flbl, text=teal] at (2.4, -1.2) {Fail-closed};
+
+\draw[arr] (P4.east) -- node[above, flbl] {Debit/Credit + Audit} (D3.west);
+\draw[arr] (P4.west) |- ([yshift=3mm]P5.east);
+\node[flbl] at (2.6, -2.75) {Verified session};
+
+\draw[arr] (P5.south) -- (-0.9, -4.9) -| (12.2, -2.5) -- (D3.south);
+\node[flbl] at (5.6, -4.9) {New profile version / audit event};
+
+\draw[arr] (E3.east) -- node[above, flbl] {Approve shift / locks} (P5.west);
+
+\end{tikzpicture}
+\end{document}

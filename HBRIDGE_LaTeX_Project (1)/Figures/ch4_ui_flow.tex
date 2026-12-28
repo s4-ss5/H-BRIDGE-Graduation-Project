@@ -1,0 +1,96 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\newcommand{\code}[1]{\texttt{#1}}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shadows}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{amber}{RGB}{165, 85, 15}
+\definecolor{slate}{RGB}{55, 65, 81}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\scriptsize,
+    screen/.style={
+        draw=#1!80, line width=0.85pt, rounded corners=4pt, fill=white,
+        text width=4.2cm, align=left, inner sep=5.5pt, text=slate,
+        drop shadow={shadow xshift=0.7pt, shadow yshift=-0.9pt, opacity=0.10, fill=black}
+    },
+    arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, color=navy},
+    flbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=slate}
+]
+
+\node[font=\large\bfseries, text=navy] at (5.9, 6.45)
+    {H-BRIDGE UI/UX Application Flow \& AI Feedback Presentation};
+
+% Row 1: Wide horizontal spacing (5.9cm) so edge labels never crowd borders
+\node[screen=navy] (S1) at (0.0, 3.8) {
+    \textbf{\color{navy}1. Login \& Device Check}\\[2pt]
+    \textit{\code{LoginPage.tsx}}\\[2pt]
+    $\bullet$ JWT login / Signup redirect\\
+    $\bullet$ Inspection lock modal alert\\
+    $\bullet$ Local machine status banner
+};
+
+\node[screen=teal] (S2) at (5.9, 3.8) {
+    \textbf{\color{teal}2. 4-Step Enrollment Wizard}\\[2pt]
+    \textit{\code{EnrollmentPage.tsx}}\\[2pt]
+    $\bullet$ Step 1: Identity \& KYC form\\
+    $\bullet$ Step 2: KMT typing calibration\\
+    $\bullet$ Step 3--4: Pair agent \& telemetry
+};
+
+\node[screen=navy] (S3) at (11.8, 3.8) {
+    \textbf{\color{navy}3. Account Dashboard}\\[2pt]
+    \textit{\code{DashboardPage.tsx}}\\[2pt]
+    $\bullet$ Encrypted balance summary\\
+    $\bullet$ Device trust badge\\
+    $\bullet$ Beneficiaries (untrusted first)
+};
+
+% Row 2: AI Verification Feedback Loop & History
+\node[screen=indigo] (S4) at (11.8, -0.4) {
+    \textbf{\color{indigo}4. Transfer \& AI Risk Panel}\\[2pt]
+    \textit{\code{TransferPage.tsx}}\\[2pt]
+    $\bullet$ Passive \code{useBiometricSensor} capture\\
+    $\bullet$ Live BHS, BDS \& Hybrid bars\\
+    $\bullet$ Human-readable top feature diffs\\
+    $\bullet$ Step-Up 6-digit OTP / Hold card
+};
+
+\node[screen=navy] (S5) at (5.9, -0.4) {
+    \textbf{\color{navy}5. Transaction Ledger \& Receipt}\\[2pt]
+    \textit{\code{HistoryPage.tsx} + \code{ReceiptModal}}\\[2pt]
+    $\bullet$ Filter by 8 lifecycle states\\
+    $\bullet$ Verified forensic scores per wire\\
+    $\bullet$ Canonical digest receipt view
+};
+
+% Row 2 Left: Admin Portal
+\node[screen=slate] (S6) at (0.0, -0.4) {
+    \textbf{\color{slate}6. 8-Tab SOC Admin Portal}\\[2pt]
+    \textit{\code{AdminPage.tsx}}\\[2pt]
+    $\bullet$ Audit trail \& model health KPIs\\
+    $\bullet$ Hold approval / reject controls\\
+    $\bullet$ Hardware serial diff inspector\\
+    $\bullet$ Adaptive EWMA supervisor queue
+};
+
+% Clean Navigation Flows
+\draw[arr] (S1.east) -- node[above, flbl] {New user} (S2.west);
+\draw[arr] (S2.east) -- node[above, flbl] {ACTIVE} (S3.west);
+\draw[arr] (S1.north) -- (0.0, 5.3) -| (11.8, 4.95) -- (S3.north);
+\node[flbl] at (5.9, 5.3) {Enrolled customer};
+
+\draw[arr, color=indigo] (S3.south) -- node[right, flbl, text=indigo] {Send Wire} (S4.north);
+\draw[arr, color=teal]   (S4.west)  -- node[above, flbl, text=teal]   {Settled}   (S5.east);
+\draw[arr, dashed, color=amber] (S4.south) -- (11.8, -2.25) -| (0.0, -1.75) -- (S6.south);
+\node[flbl, text=amber] at (5.9, -2.25) {Flagged holds, hardware alerts \& adaptive drift queue};
+
+\draw[arr, dashed] (S1.south) -- node[right, flbl] {Admin role} (S6.north);
+
+\end{tikzpicture}
+\end{document}

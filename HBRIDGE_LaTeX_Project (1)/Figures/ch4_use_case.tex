@@ -1,0 +1,86 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,shadows}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{navysoft}{RGB}{244, 247, 252}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{slate}{RGB}{55, 65, 81}
+
+\newcommand{\actor}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[thick, color=navy] (0,0.45) circle (0.22);
+    \draw[thick, color=navy] (0,0.23) -- (0,-0.32);
+    \draw[thick, color=navy] (-0.32,0.02) -- (0.32,0.02);
+    \draw[thick, color=navy] (0,-0.32) -- (-0.26,-0.75);
+    \draw[thick, color=navy] (0,-0.32) -- (0.26,-0.75);
+    \node[below=2pt, font=\footnotesize\bfseries, text=navy, align=center] at (0,-0.78) {#4};
+    \coordinate (#1) at (0,0);
+  \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    uc/.style={
+        ellipse, draw=#1!80, line width=0.8pt, fill=white,
+        minimum width=4.3cm, minimum height=1.02cm, align=center, text=slate,
+        drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.09, fill=black}
+    },
+    assoc/.style={line width=0.8pt, color=slate!80},
+    inc/.style={-{Stealth[length=2.1mm,width=1.4mm]}, dashed, line width=0.8pt, color=indigo},
+    ext/.style={-{Stealth[length=2.1mm,width=1.4mm]}, dashed, line width=0.8pt, color=teal},
+    tag/.style={font=\scriptsize\itshape, fill=white, inner sep=1.5pt}
+]
+
+\node[font=\large\bfseries, text=navy] at (0.2, 6.75) {H-BRIDGE System Use Case Diagram};
+
+% Widened System Boundary (clear separation between left/right use-case columns)
+\begin{scope}[on background layer]
+    \draw[draw=navy!60, line width=1pt, fill=navysoft!70, rounded corners=6pt]
+        (-5.5, -5.7) rectangle (5.9, 6.0);
+\end{scope}
+\node[font=\small\bfseries, text=navy] at (0.2, 5.55) {H-BRIDGE Dual-Gate Banking System};
+
+% Left & Right Use Case Columns (spaced cleanly)
+\node[uc=navy]   (uc1) at (-2.4, 4.35) {Register \& Calibrate\\[-1pt]Typing Behavior};
+\node[uc=teal]   (uc2) at (-2.4, 2.65) {Pair Trusted Workstation\\[-1pt](DPAPI Hardware Key)};
+\node[uc=navy]   (uc3) at (-2.4, 0.85) {Initiate Wire Transfer\\[-1pt](Capture Live Rhythm)};
+\node[uc=navy]   (uc6) at (-2.4, -1.65){Confirm Step-Up OTP\\[-1pt]or Fraud Alert};
+
+\node[uc=teal]   (uc4) at (2.8, 2.25) {Collect \& Sign Hardware\\[-1pt]\& OS Telemetry};
+\node[uc=indigo] (uc5) at (2.8, -0.35){Execute Dual-Gate AI\\[-1pt]Verification (Gate 1 \& 2)};
+\node[uc=slate]  (uc7) at (2.6, -2.75){Inspect Hardware Diffs\\[-1pt]\& Release Holds};
+\node[uc=indigo] (uc8) at (2.6, -4.55){Approve Adaptive Profile\\[-1pt]Updates \& Lock Users};
+
+% Actors outside Boundary
+\actor{cust}{-8.0}{1.7}{Customer}
+\node[draw=teal!80, line width=0.9pt, rounded corners=3pt, fill=white,
+      align=center, inner sep=6pt, font=\footnotesize\bfseries, text=teal,
+      drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.1, fill=black}]
+      (agent) at (8.4, 2.25) {$\langle\langle$system$\rangle\rangle$\\Windows\\Endpoint Agent};
+\actor{admin}{8.4}{-3.4}{Security\\Administrator}
+
+% Actor Associations
+\draw[assoc] (-7.3, 2.15) -- (uc1.west);
+\draw[assoc] (-7.3, 1.95) -- (uc2.west);
+\draw[assoc] (-7.3, 1.65) -- (uc3.west);
+\draw[assoc] (-7.3, 1.25) -- (uc6.west);
+
+\draw[assoc, color=teal] (agent.west) -- (uc4.east);
+\draw[assoc, color=teal] (agent.north west) |- (uc2.north east);
+
+\draw[assoc] (7.6, -3.05) -- (uc7.east);
+\draw[assoc] (7.6, -3.5)  -- (uc8.east);
+
+% Cleanly routed Include / Extend Arrows in open central corridor
+\draw[inc] (uc3.east) -- node[above, sloped, tag, text=indigo] {$\langle\langle$include$\rangle\rangle$} (uc5.north west);
+\draw[inc] (uc5.north) -- node[right, tag, text=indigo] {$\langle\langle$include$\rangle\rangle$} (uc4.south);
+\draw[ext] (uc6.north east) -- node[above, sloped, tag, text=teal] {$\langle\langle$extend$\rangle\rangle$} (uc5.south west);
+\draw[ext] (uc7.north) -- node[right, tag, text=teal] {$\langle\langle$extend$\rangle\rangle$} (uc5.south);
+
+\end{tikzpicture}
+\end{document}

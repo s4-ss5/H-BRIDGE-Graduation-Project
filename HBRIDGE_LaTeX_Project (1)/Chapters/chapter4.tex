@@ -1,0 +1,364 @@
+%======================================================================
+% Chapters/chapter4.tex
+%======================================================================
+\chapter{System Architecture and Design}
+
+\section{Introduction}
+
+While Chapters~1--3 established the research foundations, threat model, datasets, and dual requirements of H-BRIDGE, this chapter presents the complete \textbf{System Architecture and Design} of the implemented hybrid platform. H-BRIDGE unites two tightly coupled engineering layers into a single synchronous verification architecture:
+
+\begin{itemize}
+    \item \textbf{The Artificial Intelligence Layer:} Trains subject-disjoint ensembles across Behavioral Human Signatures (BHS) and Behavioral Device Signatures (BDS), fusing their normalized deviations into a 31-dimensional authenticity representation evaluated in real time on the server.
+    \item \textbf{The Core Banking and Attestation Application Layer:} Pairs a React~19 financial web portal and a Windows endpoint agent (secured via DPAPI-protected Ed25519 keys) with a FastAPI verification gateway, encrypted SQLite Write-Ahead Logging (WAL) storage, and an atomic double-entry ledger.
+\end{itemize}
+
+Whereas Chapter~3 specified conceptual requirement identifiers (\textbf{AFR}, \textbf{MFR}, \textbf{NFR}, \textbf{INT}) and idealized endpoint names (\code{/api/v1/verify}), this chapter documents the \textbf{concrete implemented architecture, modules, database tables, schemas, UI prototypes, and ML pipelines} realizing those contracts across \code{frontend/}, \code{agent/}, \code{backend/}, and \code{research/}.
+
+\subsection*{Organization of the Chapter}
+
+\begin{itemize}
+    \item \textbf{Section 4.2} presents the whole-project hybrid architecture spanning offline model training, client/agent sensing, dual-gate verification, and core banking storage.
+    \item \textbf{Section 4.3} details system design through five UML and structural views: Use Case, Sequence, Level-1 Data Flow, Class Architecture, and the 33-table Entity-Relationship Schema.
+    \item \textbf{Section 4.4} specifies the AI model architectures, Z-score normalization formulations, core Gate~1/Gate~2 decision algorithms, and threshold policies.
+    \item \textbf{Section 4.5} presents the UI/UX application flow and screen prototypes showing how AI confidence scores, feature deviations, and step-up challenges are surfaced to users and administrators.
+    \item \textbf{Section 4.6} defines the deployment, runtime isolation, migration governance, and MLOps adaptation/rollback strategy.
+    \item \textbf{Section 4.7} summarizes the multi-tier testing and validation methodology across unit, cryptographic, ML contract, and adversarial security tests.
+    \item \textbf{Section 4.8} catalogs the complete software, security, and machine-learning technology stack.
+\end{itemize}
+
+%======================================================================
+\section{Hybrid Architecture Overview}
+%======================================================================
+
+Figure~\ref{fig:whole_project_arch} illustrates the complete end-to-end architecture of H-BRIDGE, organized into four cooperative architectural zones:
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/whole_project_architecture.pdf}
+\caption{H-BRIDGE Whole-Project Hybrid Architecture integrating offline AI training, client and Windows endpoint sensing, dual-gate verification, and core banking settlement.}
+\label{fig:whole_project_arch}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Offline Research \& Model Training Zone (\code{research/}):} Ingests the 88-user Mendeley BHS benchmark~\cite{mendeley2021}, the 29,432-sample BDS telemetry corpus, and deduplicated real session captures (\code{v3}). Subject-disjoint \code{GroupKFold} cross-validation prevents participant leakage across folds before exporting serialized \code{.joblib} classifier bundles for server startup loading.
+    \item \textbf{Users \& Endpoint Layer (\code{frontend/} and \code{agent/}):} Customers enroll and transact via a React~19 Single-Page Application (SPA) whose \code{useBiometricSensor} hook captures strictly non-textual keystroke and mouse timing intervals (bounded at $\le 120$ paired key events). Simultaneously, the native Windows agent collects physical silicon serials via Windows Management Instrumentation (WMI/CIM)~\cite{dmtf2023} and live OS metrics via \code{psutil}, signing payloads with an Ed25519 key sealed inside Windows DPAPI. Security administrators oversee operations through an 8-tab Security Operations Center (SOC) portal.
+    \item \textbf{Online Application Server \& AI Engine (\code{backend/app/}):} FastAPI routers enforce JWT role-based access control, compute canonical \code{HBRIDGE-TX-v1} SHA-256 parameter digests, and mint single-use 180-second challenges. Submissions traverse \textbf{Gate~1} (deterministic static hardware identity) prior to \textbf{Gate~2} (23D BHS, 8D BDS, and 31D Fusion inference), culminating in a centralized fail-closed \code{PolicyEngine} verdict (\code{APPROVED}, \code{STEP\_\allowbreak UP\_\allowbreak REQUIRED}, \code{HOLD\_\allowbreak FOR\_\allowbreak REVIEW}, \code{REJECTED}, or \code{TECHNICAL\_\allowbreak FAILURE}).
+    \item \textbf{Banking, Notifications \& Encrypted Storage Zone:} Approved transactions settle atomically through ordered row locks (\code{ORDER BY account.id ASC}) creating balanced \code{DEBIT} and \code{CREDIT} ledger rows. Sensitive columns (account balances, biometric template vectors, and static hardware serials) are encrypted at rest with \code{Fernet}, baseline rows carry independent Ed25519 seals (\texttt{ADR-12}), and trusted approvals feed rate-limited adaptive baseline governance.
+\end{enumerate}
+
+%======================================================================
+\section{System Design}
+%======================================================================
+
+\subsection{Use Case Model}
+
+Figure~\ref{fig:ch4_use_case} models the functional boundaries across the three system actors: the \textbf{Customer}, the autonomous \textbf{Windows Endpoint Agent}, and the \textbf{Security Administrator}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{Figures/ch4_use_case.pdf}
+\caption{H-BRIDGE System Use Case Diagram detailing customer, Windows agent, and security administrator interactions.}
+\label{fig:ch4_use_case}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Customer:} Completes account registration and multi-session typing calibration, pairs an authorized workstation using a DPAPI-sealed hardware key, initiates wire transfers with passive timing capture, and resolves step-up 6-digit OTP codes or fraud-alert decisions.
+    \item \textbf{Windows Endpoint Agent:} Executes on-demand via registered \code{hbridge-agent://} deep links to gather static platform serials and OS telemetry, attesting every submission with proof-of-possession Ed25519 signatures.
+    \item \textbf{Security Administrator:} Audits live risk telemetry, reviews \code{HOLD\_FOR\_REVIEW} transfers, inspects physical hardware diffs, locks accounts for workstation inspection, revokes compromised agent keys, and acts as dual-control checker for large adaptive profile shifts.
+\end{itemize}
+
+\subsection{Transaction Inference Sequence}
+
+Figure~\ref{fig:ch4_sequence} traces the exact runtime interaction from transfer initiation through dual-gate evaluation and final settlement or step-up containment.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_sequence_diagram.pdf}
+\caption{End-to-End Transaction Verification Sequence Diagram showing challenge binding, Ed25519 agent attestation, dual-gate AI evaluation, and policy decision branches.}
+\label{fig:ch4_sequence}
+\end{figure}
+
+A strict security invariant governs steps~4--10: the Windows agent validates the incoming deep link against a strict UUID whitelist (rejecting shell metacharacters with validation code~101), retrieves the pending challenge bundle over HTTPS/REST, and signs a canonical sorted-JSON object binding \code{challenge\_id}, \code{nonce}, \code{tx\_digest}, \code{timestamp}, \code{telemetry}, \code{static\_hardware}, and \code{missing\_sensors}. The server atomically consumes the challenge (\code{with\_for\_update}) before Gate~1 and Gate~2 execution, preventing replay attacks.
+
+\subsection{Data Flow Design}
+
+Figure~\ref{fig:ch4_dfd} depicts the Level-1 Data Flow Diagram linking external actors, transformation processes, trained model stores (\textbf{D1}), encrypted profile baselines (\textbf{D2}), and financial/audit logs (\textbf{D3}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_dfd.pdf}
+\caption{H-BRIDGE Level-1 Data Flow Diagram tracking biometric timing, signed hardware evidence, model inference, and governed adaptation.}
+\label{fig:ch4_dfd}
+\end{figure}
+
+Raw keystroke and mouse streams enter Process~1.0 directly from the web form and are distilled into 21 statistical timing and kinematic descriptors without retaining character content. Simultaneously, Process~2.0 validates agent signatures and compares 8 physical identifiers against Ed25519-sealed records in \textbf{D2}. Only upon hardware clearance (\code{VERIFIED\_MATCH}) does Process~3.0 join the 23D BHS and 8D BDS deviation vectors against model weights loaded from \textbf{D1}, forwarding risk verdicts to Process~4.0 (settlement and audit logging into \textbf{D3}) and Process~5.0 (bounded adaptive updates).
+
+\subsection{Object-Oriented Class Architecture}
+
+Figure~\ref{fig:ch4_class} details the modular Python service decomposition across the endpoint agent package, dual-gate AI engines, and core banking/security modules, summarized in Table~\ref{tab:ch4_classes}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_class_diagram.pdf}
+\caption{H-BRIDGE Core Class Diagram across the Windows endpoint agent, dual-gate AI verification services, and cryptographic banking core.}
+\label{fig:ch4_class}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Core Architectural Modules and Responsibilities}
+\label{tab:ch4_classes}
+\begin{tabularx}{\linewidth}{@{}L{0.23\linewidth}L{0.26\linewidth}Y@{}}
+\toprule
+\tablehead{Class / Singleton} & \tablehead{Package Module} & \tablehead{Primary Architectural Responsibility} \\
+\midrule
+\code{HardwareExtractor} & \code{agent/hardware.py} & Executes a single batched PowerShell CIM/WMI query plus registry/TPM/NIC lookups for 8 static identifiers; marks unreadable items explicitly as unmeasured. \\
+\code{TelemetryCollector} & \code{agent/telemetry.py} & Reads live CPU, load, RAM, and battery counters via OS process telemetry; records unmeasurable CPU temperature and power sensors honestly as unavailable (\texttt{ADR-08}). \\
+\code{ProtocolParser} & \code{agent/protocol.py} & Validates \code{hbridge-agent://verify} and \code{enroll} URIs via strict regex and shell metacharacter blacklisting. \\
+\code{StaticBDSService} & \code{verification/\allowbreak static\_bds\_service.py} & Gate~1 engine: verifies Ed25519 profile seals, decrypts baseline hardware indicators, detects VM/spoof strings, and enforces core + peripheral change limits. \\
+\code{BHSService} & \code{verification/\allowbreak bhs\_service.py} & Extracts 21 behavioral features, computes bounded Z-score deviations (23D), and scores authenticity via the 100-tree BHS Random Forest. \\
+\code{BDSService} & \code{verification/\allowbreak bds\_service.py} & Normalizes 6 dynamic workstation sensors with neutral $Z=1.0$ missingness (8D) and scores host telemetry via the BDS Random Forest. \\
+\code{FusionServiceV2} & \code{verification/\allowbreak fusion\_service\_v2.py} & Concatenates 23D BHS and 8D BDS vectors into $\mathbb{R}^{31}$ and evaluates the 200-tree Gradient Boosting ensemble for unified authenticity scoring. \\
+\code{PolicyEngine} & \code{verification/\allowbreak policy\_engine.py} & Enforces fail-closed Gate~1 precedence and behavioral thresholds to issue definitive server-side transaction verdicts. \\
+\code{BankingService} & \code{services/\allowbreak banking\_service.py} & Creates pending transactions, guards idempotency, and executes locked double-entry debit and credit settlement with bounded concurrency retries. \\
+\code{ChallengeService} & \code{services/\allowbreak challenge\_service.py} & Mints 180s UUID/nonce transfer challenges and performs atomic row-locked consumption against replay. \\
+\code{ProfileGovernance\allowbreak Service} & \code{services/\allowbreak profile\_governance\_\allowbreak service.py} & Enforces two-key Ed25519 verification, 6h update cooldowns, $1.0\,\sigma$ EWMA shift ceilings, and supervisor approval queues. \\
+\code{CryptoService}, \code{SigningService} & \code{services/\allowbreak crypto\_service.py}, \code{signing\_service.py} & Separates symmetric \code{Fernet} field encryption from asymmetric \code{Ed25519} profile-seal signing/verification (\texttt{ADR-12}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Entity-Relationship Schema \& Database Design}
+
+The persistence tier operates on SQLite configured in \textbf{Write-Ahead Logging (WAL)} mode with \code{PRAGMA foreign\_keys=ON} and \code{synchronous=NORMAL}, enabling concurrent reads during atomic balance commits. Across its Object-Relational Mapping (ORM) modules (\code{backend/app/models/}), the schema comprises \textbf{32 ORM models} and \textbf{33 active database tables} governed by Alembic revisions (\code{rev\_001} through \code{rev\_003}), as illustrated in Figure~\ref{fig:ch4_er}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_er_diagram.pdf}
+\caption{H-BRIDGE Entity-Relationship Schema encompassing core banking, dual-gate telemetry, cryptographic keys, 9 adaptive governance tables, and immutable settlement receipts.}
+\label{fig:ch4_er}
+\end{figure}
+
+Table~\ref{tab:ch4_schema_layers} categorizes the table groups and their cryptographic/relational integrity mechanisms.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Database Architecture Partitioned by Lifecycle Governance Domain}
+\label{tab:ch4_schema_layers}
+\begin{tabularx}{\linewidth}{@{}L{0.19\linewidth}cL{0.44\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Schema}{Partition} & \tableheadc{Tables} & \tablehead{Key Tables in Domain} & \tablehead{Integrity Controls} \\
+\midrule
+\textbf{Core Identity \& Banking} & 6 & \code{users}, \code{sessions}, \code{accounts} (Fernet-encrypted balances), \code{beneficiaries} (untrusted by default), \code{transactions} (canonical SHA-256 material digest), \code{account\_ledgers} (unique transaction-entry pair constraint). & \textbf{Double-entry invariants:} $\sum \text{Debits} = \sum \text{Credits}$. \\
+\textbf{Endpoint \& Hardware Trust} & 6 & \code{devices}, \code{device\_credentials} (DPAPI Ed25519 public keys, versioned, revocable), \code{device\_static\_\allowbreak profiles} (Fernet + Ed25519 seal), \code{device\_\allowbreak telemetry\_\allowbreak baselines}, \code{device\_profiles}, \code{indicator\_records}. & \textbf{ADR-12 seals:} Tampered static profiles fail closed at Gate~1 as technical failures. \\
+\textbf{Verification, OTP \& Security Audit} & 8 & \code{transaction\_\allowbreak challenges} (180s single-use), \code{enrollment\_\allowbreak challenges} (300s), \code{verification\_\allowbreak attempts}, \code{bhs\_profiles}, \code{behavior\_profiles}, \code{step\_up\_\allowbreak challenges} (single unconsumed partial index), \code{hardware\_\allowbreak inspection\_\allowbreak locks}, \code{security\_events} (hash-chained audit ledger). & \textbf{Forensic chain:} Every security event links to the preceding record hash. \\
+\textbf{Adaptive Learning (\texttt{rev\_002})} & 9+1 & \code{adaptive\_cycles}, \code{adaptive\_profiles}, \code{evidence\_\allowbreak transactions}, \code{adaptive\_\allowbreak proposals}, \code{proposal\_\allowbreak approvals}, \code{profile\_\allowbreak activation\_\allowbreak intents}, \code{reconciliation\_\allowbreak lease}, \code{quarantine\_\allowbreak records}, \code{outbox\_events}, plus \code{profile\_\allowbreak update\_ledger}. & \textbf{Isolation:} Composite user-device foreign keys and partial unique indices prevent cross-tenant drift leakage. \\
+\textbf{Receipt \& Clock Triggers (\texttt{rev\_003})} & 2 & \code{settlement\_\allowbreak receipts} (unconsumed-to-consumed single-use lifecycle), \code{adaptive\_\allowbreak clock\_state} (singleton clock state). & \textbf{10 SQLite Triggers:} Prevent tampering, deletion, or unreceipted evidence promotion. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%======================================================================
+\section{AI Model Design}
+%======================================================================
+
+\subsection{Multimodal Model Architectures}
+
+Figure~\ref{fig:ch4_ai_pipeline} maps the offline training workflow and online inference topology across all three H-BRIDGE machine-learning models~\cite{pedregosa2011}. Rather than deep neural architectures requiring GPU inference or large training corpora, H-BRIDGE utilizes interpretable tree ensembles operating over normalized per-user and per-device deviation vectors ($\mathbf{Z}_{\text{BHS}} \in \mathbb{R}^{23}$, $\mathbf{Z}_{\text{BDS}} \in \mathbb{R}^{8}$, $\mathbf{X}_{\text{hybrid}} \in \mathbb{R}^{31}$).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_ai_pipeline.pdf}
+\caption{Multimodal AI Model Architecture and Training Pipeline uniting subject-disjoint offline training with real-time 31-dimensional server-side inference.}
+\label{fig:ch4_ai_pipeline}
+\end{figure}
+
+Table~\ref{tab:ch4_models} summarizes the verified hyperparameters and empirical benchmark performance recorded across the repository evaluation artifacts: \code{BHS\_\allowbreak champion\_\allowbreak model\_\allowbreak report.txt}, \code{hbridge\_\allowbreak multimodal\_\allowbreak metrics.json}, and \code{v3\_\allowbreak before\_\allowbreak after\_\allowbreak report.json}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{H-BRIDGE Production \& Research AI Model Specifications and Verified Benchmarks}
+\label{tab:ch4_models}
+\begin{tabularx}{\linewidth}{@{}L{0.21\linewidth}L{0.22\linewidth}L{0.19\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Model}{Component} & \tableheadtwo{Algorithm \&}{Hyperparams} & \tableheadtwo{Input Dim \&}{Validation} & \tableheadtwo{Observed Evaluation}{Performance} \\
+\midrule
+\textbf{Per-User BHS Baseline} (Research) & Extra Trees (50 trees, \code{max\_depth=4}) & 21 raw features; 5-fold Stratified CV per user & Accuracy \textbf{87.78\%}, F1 \textbf{88.35\%}, FAR \textbf{16.36\%}, FRR \textbf{8.07\%} across 88 subjects (1,760 trials). \\
+\textbf{Universal BHS Verifier} (Deployed) & Random Forest (100 trees, \code{max\_depth=5}) & \textbf{23D} Z-scores; 5-fold \code{GroupKFold} on unseen users & Accuracy \textbf{85.66\%}, Precision \textbf{83.51\%}, F1 \textbf{76.75\%}, ROC-AUC \textbf{0.9149}, EER \textbf{17.40\%}, FAR \textbf{7.17\%}, FRR \textbf{28.69\%}. \\
+\textbf{BDS Telemetry Verifier} (Deployed) & Random Forest (120 trees, \code{max\_depth=6}) & \textbf{8D} Z-scores; 29,432 telemetry samples + \code{v3} host checks & PC1 telemetry benchmark: Accuracy \textbf{98.40\%} (v3: \textbf{97.65\%}), ROC-AUC \textbf{0.9995} (v3: \textbf{0.9960}); Real Windows laptop (332 samples): \textbf{100.0\%} accuracy. \\
+\textbf{Fusion Champion v1} (Research) & Random Forest (150 trees, \code{max\_depth=7}) & \textbf{31D} ($23+8$); 5-fold CV multimodal pairing & Accuracy \textbf{81.08\%}, F1 \textbf{74.27\%}, ROC-AUC \textbf{0.9013}, FAR \textbf{11.96\%} (\textbf{28.88\%} relative FAR reduction vs.\ BHS-only \textbf{16.81\%}). \\
+\textbf{Fusion Champion v2} (\code{gb\_200\_3}, Runtime) & Gradient Boosting (200 trees, \code{max\_depth=3}) & \textbf{31D} ($23+8$); grouped splits & Runtime service \code{fusion\_\allowbreak service\_\allowbreak v2.py}; \code{v3} real-data retraining improved Mendeley fusion accuracy \textbf{64.89\% $\rightarrow$ 85.45\%} (ROC-AUC \textbf{0.9051 $\rightarrow$ 0.9263}, FAR \textbf{45.98\% $\rightarrow$ 13.48\%}) and real-web OOF accuracy \textbf{59.80\% $\rightarrow$ 77.45\%} (FAR \textbf{53.42\% $\rightarrow$ 21.92\%}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Mathematical Normalization \& Core Gate Algorithms}
+
+From raw browser interaction timestamps, \code{BHSService} extracts 12 keystroke dynamics features (excluding \code{Tab} navigation, filtering neuromuscular dwell durations to $0.02 < \Delta t < 1.2\text{ s}$ and active inter-key flights to $0.01 \le \Delta f < 0.95\text{ s}$) and 9 mouse kinematic features (segmenting pauses $> 0.12\text{ s}$ or jumps $> 280\text{ px}$, retaining strokes of length $12 < d < 1500\text{ px}$ with sub-frame teleport rejection $v \le 2500\text{ px/s}$).
+
+For each feature $c$ against user baseline $(\mu_c, \sigma_c)$ and population floor $f_{l,c}$, the runtime Z-score normalization applies asymmetric speed sensitivity and variance moderation:
+
+\begin{equation}
+s_c =
+\begin{cases}
+\min\Big(\max(f_{l,c}, \sigma_c),\; \max(0.55\,f_{l,c},\; 0.35\,\mu_c)\Big), & \text{if } c \in \mathcal{C}_{\text{latency}},\, x_c < \mu_c,\, \mu_c > 0,\\
+\max(f_{l,c}, \sigma_c), & \text{otherwise.}
+\end{cases}
+\label{eq:bhs_sigma_bound}
+\end{equation}
+
+Here $\mathcal{C}_{\text{latency}}$ denotes the core latency feature subset (\code{flight\_\allowbreak mean}, \code{flight\_\allowbreak median}, \code{dwell\_\allowbreak mean}, \code{dwell\_\allowbreak median}), preventing inflated variance floors from masking an impostor typing markedly faster than the owner. For raw deviation $r_c = |x_c - \mu_c| / s_c$: task-dependent volume features and missing-mouse kinematics ($<3$ strokes or $\sigma_{\text{traj}} \le 10.0$) are clipped at $\min(0.3, r_c)$; tighter-variance sessions ($x_c < \mu_c$ on \code{dwell\_\allowbreak std}, \code{flight\_\allowbreak std}, \code{flight\_\allowbreak iqr}) apply a $0.75\times$ moderation factor; and all remaining dimensions saturate via soft-margin clipping $z_c = \min(3.0, r_c)$. Appending Manhattan distance $L_1 = \sum z_c$ and Euclidean distance $L_2 = \sqrt{\sum z_c^2}$ yields the 23D vector $\mathbf{Z}_{\text{BHS}}$.
+
+Similarly, for the 6 workstation telemetry metrics (\code{cpu\_\allowbreak temperature}, \code{cpu\_\allowbreak usage}, \code{cpu\_\allowbreak load}, \code{memory\_\allowbreak usage}, \code{battery\_\allowbreak level}, \code{cpu\_\allowbreak power}) paired with floors $5.0$, $15.0$, $2.5$, $10.0$, $25.0$, and $10.0$ and missing-sensor set $\mathcal{S}_{\text{miss}}$ comprising \code{NOT\_\allowbreak APPLICABLE}, \code{ESTIMATED}, and \code{UNRELIABLE}, \code{BDSService} enforces the \texttt{ADR-08} honest sentinel policy:
+\begin{equation}
+z_m =
+\begin{cases}
+1.0, & \text{if } x_m = \text{None} \text{ or } \text{status}(m) \in \mathcal{S}_{\text{miss}},\\
+\dfrac{|x_m - \mu_m|}{\max(\sigma_{\text{floor},m},\, \sigma_m)}, & \text{otherwise.}
+\end{cases}
+\label{eq:bds_z}
+\end{equation}
+
+Algorithm~1 (Figure~\ref{fig:alg_gate1}) and Algorithm~2 (Figure~\ref{fig:alg_gate2}) formalize the deterministic Gate~1 filter and Gate~2 multimodal decision policy executed synchronously by the verification engine.
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\parbox{0.94\linewidth}{\small
+\textbf{Algorithm 1: Gate 1 Deterministic Static Hardware Attestation (\code{StaticBDSService})}\\[3pt]
+\hrule\vspace{4pt}
+\textbf{Input:} \code{device\_id}, signed agent hardware dictionary \code{static\_hw}\\
+\textbf{Output:} \code{gate1\_outcome} $\in \{$ \code{VERIFIED\_MATCH}, \code{AUTHORIZED\_CHANGE}, \code{DEFINITE\_MISMATCH}, \code{UNREGISTERED\_DEVICE}, \code{INSUFFICIENT\_EVIDENCE}, \code{TECHNICAL\_FAILURE} $\}$
+\begin{enumerate}[leftmargin=1.6em, nosep, topsep=3pt]
+    \item Load active \code{DeviceStaticProfile} row for \code{device\_id}; if absent, return \code{UNREGISTERED\_DEVICE}.
+    \item Verify separate Ed25519 \code{profile\_signature} (\texttt{ADR-12}); if invalid or decryption fails, return \code{TECHNICAL\_FAILURE}.
+    \item If \code{static\_hw} is empty or lacks indicators, return \code{INSUFFICIENT\_EVIDENCE}.
+    \item \textbf{(RULE-02 Spoof Check)} If any normalized indicator matches VM/placeholder markers (\code{vmware}, \code{vbox}, \code{qemu}, \code{to be filled by o.e.m.}, \code{0000000000}, empty), return \code{DEFINITE\_MISMATCH}.
+    \item \textbf{(RULE-01 Critical Silicon)} For each key $k$ in $\{$ \code{system\_uuid}, \code{motherboard\_serial}, \code{bios\_serial}, \code{cpu\_information}, \code{tpm\_identity} $\}$, if expected is non-empty and observed $\ne$ expected, return \code{DEFINITE\_MISMATCH}.
+    \item Sum symmetric set differences $C$ across peripherals $\{$ \code{disk\_serials}, \code{gpu\_names}, \code{mac\_addresses} $\}$.
+    \item Return \code{VERIFIED\_MATCH} if $C = 0$; \code{AUTHORIZED\_CHANGE} if $1 \le C \le 2$; else \code{DEFINITE\_MISMATCH}.
+\end{enumerate}
+}}
+\caption{Gate 1 deterministic static hardware verification and anti-spoofing algorithm.}
+\label{fig:alg_gate1}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\parbox{0.94\linewidth}{\small
+\textbf{Algorithm 2: Gate 2 Multimodal Z-Score Fusion \& Policy Verdict (\code{PolicyEngine})}\\[3pt]
+\hrule\vspace{4pt}
+\textbf{Input:} \code{gate1\_outcome}, behavioral vector $\mathbf{Z}_{\text{BHS}} \in \mathbb{R}^{23}$, device vector $\mathbf{Z}_{\text{BDS}} \in \mathbb{R}^{8}$, trust flag \code{is\_device\_trusted}\\
+\textbf{Output:} Definitive server verdict (\code{decision}, \code{risk\_level}, \code{reason})
+\begin{enumerate}[leftmargin=1.6em, nosep, topsep=3pt]
+    \item If \code{gate1\_outcome} $\ne$ \code{VERIFIED\_MATCH}, apply fail-closed override from \code{GATE1\_OVERRIDES} (\code{DEFINITE\_MISMATCH} / \code{UNREGISTERED\_DEVICE} $\rightarrow$ \code{REJECTED}; \code{AUTHORIZED\_CHANGE} / \code{INSUFFICIENT\_EVIDENCE} $\rightarrow$ \code{STEP\_UP\_REQUIRED}; \code{TECHNICAL\_FAILURE} $\rightarrow$ \code{TECHNICAL\_FAILURE}).
+    \item Evaluate standalone classifiers $S_{\text{BHS}} \leftarrow \text{RF}_{\text{BHS}}(\mathbf{Z}_{\text{BHS}})$ and $S_{\text{BDS}} \leftarrow \text{RF}_{\text{BDS}}(\mathbf{Z}_{\text{BDS}})$ with Euclidean deviation $d_{\text{BHS}} = Z_{\text{BHS}}[22]$.
+    \item Concatenate $\mathbf{X}_{\text{hybrid}} \leftarrow [\mathbf{Z}_{\text{BHS}} \,\|\, \mathbf{Z}_{\text{BDS}}] \in \mathbb{R}^{31}$ and evaluate $S_{\text{hybrid}} \leftarrow \text{GB}_{\text{200\_3}}(\mathbf{X}_{\text{hybrid}})$.
+    \item Verify score sanity $S_{\text{BHS}}, S_{\text{BDS}}, S_{\text{hybrid}} \in [0, 1]$; else return \code{TECHNICAL\_FAILURE}.
+    \item Compute \code{bhs\_match} $\leftarrow (S_{\text{BHS}} \ge 0.50 \land d_{\text{BHS}} \le 5.5)$ and apply device trust cap $S_{\text{eff}} = \min(S_{\text{hybrid}}, 0.40)$ if not trusted.
+    \item In agent modality-fallback mode: if \code{bhs\_match} $\land S_{\text{hybrid}} \ge 0.35$, return \code{APPROVED}; in strict fusion policy: if \code{bhs\_match} $\land S_{\text{eff}} \ge 0.65$, return \code{APPROVED}.
+    \item Otherwise return \code{STEP\_UP\_REQUIRED} (mint 6-digit \code{StepUpChallenge} with 5-minute expiry and 3-attempt limit).
+\end{enumerate}
+}}
+\caption{Gate 2 31-dimensional fusion scoring and fail-closed decision policy algorithm.}
+\label{fig:alg_gate2}
+\end{figure}
+
+%======================================================================
+\section{UI/UX Prototypes \& Application Flow}
+%======================================================================
+
+Figure~\ref{fig:ch4_ui_flow} illustrates the user journey across the React~19 web application, demonstrating how biometric calibration, real-time AI verification confidence, forensic deviations, and administrative controls are presented clearly without exposing raw cryptographic internals or sensitive keystrokes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{Figures/ch4_ui_flow.pdf}
+\caption{H-BRIDGE UI/UX Application Flow linking customer onboarding, biometric transfer authorization, step-up feedback, and the 8-tab SOC administrative console.}
+\label{fig:ch4_ui_flow}
+\end{figure}
+
+Table~\ref{tab:ch4_ui_screens} documents all seven implemented React pages and shared feedback components (\code{frontend/src/pages/} and \code{frontend/src/components/}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Implemented UI/UX Screens and AI Output Presentation Elements}
+\label{tab:ch4_ui_screens}
+\begin{tabularx}{\linewidth}{@{}L{0.27\linewidth}L{0.20\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Screen /}{Component} & \tableheadtwo{Role \&}{Trigger} & \tableheadtwo{Visible AI, Security \&}{Feedback Controls} \\
+\midrule
+\code{LoginPage.tsx} & Customer / Admin Entry & JWT login, registration redirect, local endpoint agent readiness indicator, and non-dismissible workstation hardware inspection prompt. \\
+\code{EnrollmentPage.tsx}\\+ \code{BhsCalibration.tsx} & 4-Step Onboarding Wizard & Guides identity/KYC completion, multi-trial KMT behavioral typing calibration, local DPAPI agent pairing (\code{hbridge-agent://enroll}), and dynamic telemetry baseline sampling until account activation completes. \\
+\code{DashboardPage.tsx} & Account Overview & Displays Fernet-decrypted checking/savings balances, workstation trust badge, and beneficiary management (newly added payees default to untrusted status). \\
+\code{TransferPage.tsx}\\+ \code{useBiometric\allowbreak Sensor.ts} & Wire Initiation \& Verification & Records timing only inside active transfer inputs (pair-safe $\le 120$ cap), initiates agent challenge, polls transaction verification status every 2.5s, and displays BHS/BDS/Hybrid score meters, top Z-score deviations, 6-digit OTP entry, or Fraud Confirm/Deny panel. \\
+\code{HistoryPage.tsx}\\+ \code{ReceiptModal.tsx} & Transaction Audit & Searchable ledger filtered across all 8 transaction states, inspecting per-transfer verification metrics and canonical \code{HBRIDGE-TX-v1} receipts. \\
+\code{AdminPortal\allowbreak Layout.tsx}\\+ \code{AdminPage.tsx} & 8-Tab Security Operations Desk & Live event log explorer, AI model health indicators, held-transaction settlement or rejection, hardware component diff comparison, device key revocation, user cluster inspection, workstation inspection locking, and pending EWMA baseline approvals. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%======================================================================
+\section{Deployment \& MLOps Strategy}
+%======================================================================
+
+H-BRIDGE enforces strict separation between its offline training environment (\code{research/}) and its online serving environment (\code{backend/}), backed by deterministic versioning and tamper-resistant schema migrations:
+
+\begin{enumerate}
+    \item \textbf{Environment Separation \& Dependency Isolation:} Training scripts execute offline inside \code{research/} and export immutable \code{.joblib} bundles loaded as read-only singletons by FastAPI on startup. Because legacy \code{scikit-learn 1.3.2} / \code{pandas 2.1.4} artifacts require NumPy~$1.x$ binary compatibility, \code{run.py} automatically pivots execution into the project-scoped virtual environment (\code{H-BRIDGE/env} pinned to \code{numpy==1.26.4}), preventing interference with global Python toolchains.
+    \item \textbf{Compiled Single-Origin Delivery \& Remote Exposure:} Frontend assets build via Vite (\code{npm run build}) into static files served alongside FastAPI API routes via \code{run.py} / \code{start\_hbridge.ps1}, with optional temporary public HTTPS tunneling via \code{share.py} (Cloudflare quick tunnel) for remote demonstrations.
+    \item \textbf{Schema Migration \& Downgrade Protection:} Schema changes are versioned in Alembic (\code{rev\_\allowbreak 001\_\allowbreak baseline\_\allowbreak and\_\allowbreak adaptive}, \code{rev\_\allowbreak 002\_\allowbreak adaptive\_\allowbreak tables}, \code{rev\_\allowbreak 003\_\allowbreak receipt\_\allowbreak lifecycle}), while \code{alembic/guard.py} blocks destructive downgrade operations in production. Startup metadata creation is restricted strictly to \code{BASELINE\_\allowbreak TABLE\_\allowbreak NAMES}.
+    \item \textbf{Model Versioning \& Artifact Rollback:} Prior champion models are preserved under \code{research/backups/} (\code{.pre\_\allowbreak v3\_\allowbreak backup.joblib}), allowing instant restoration without schema changes. Active runtime readiness (\code{bhs}, \code{bds}, \code{fusion}, \code{fusion\_v2}, \code{gate1\_static}) is monitored through \code{GET /api/health/models}.
+    \item \textbf{Anti-Poisoning Adaptive Profile Governance (\texttt{ADR-12}):} Live BHS template updates execute only on verified \code{APPROVED} transactions (or OTP-confirmed transfers), gated by a 6-hour rate limit (\code{RATE\_LIMIT\_HOURS = 6}), a bounded EWMA shift cap ($\le 1.0\,\sigma$), new row version allocation (never in-place overwriting), and mandatory \code{ADMIN} approval in \code{PENDING\_\allowbreak SUPERVISOR} for larger shifts.
+    \item \textbf{Current Local Prototype vs.\ Production Containerization:} Although Chapter~3 identified Docker, Kubernetes, and GitHub Actions CI/CD as recommended production deployment targets (Table~\ref{tab:devops_matrix}), the shipped codebase runs natively on Windows via \code{run.py} + \code{H-BRIDGE/env} rather than Dockerfiles (primarily to retain direct Windows CIM/WMI and DPAPI workstation access during host demonstrations). Containerizing the FastAPI backend and PostgreSQL store for multi-tenant cloud hosting remains a straightforward production packaging step while keeping the endpoint agent native to client workstations.
+\end{enumerate}
+
+%======================================================================
+\section{Testing Strategy}
+%======================================================================
+
+H-BRIDGE validates software correctness, cryptographic integrity, ML data contracts, and adversarial resilience across four verification tiers:
+
+\begin{itemize}
+    \item \textbf{Core Application, Financial \& Security Unit/Integration Suites (\code{backend/tests/}):} Automated \code{pytest} suites verify double-entry ledger conservation (\code{test\_\allowbreak ledger\_\allowbreak integrity.py}), challenge consumption and replay blocking (\code{test\_\allowbreak step6\_\allowbreak agent.py}, \code{test\_\allowbreak phase5\_\allowbreak agent\_\allowbreak integration.py}), password hashing / JWT / Fernet / Ed25519 seals (\code{test\_\allowbreak phase4\_\allowbreak backend\_\allowbreak security.py}, \code{test\_\allowbreak step5\_\allowbreak database.py}), SQLite WAL pragmas and RFC-8785 canonicalization (\code{test\_\allowbreak dependencies.py}), Alembic \code{rev\_003} triggers (\code{test\_\allowbreak rev003\_\allowbreak migration.py}), and static AST enforcement verifying that all 40 emitted \code{SecurityEvent} codes match \code{vocabulary.py} (\code{test\_\allowbreak vocabulary.py}). Frontend type safety and bundle integrity are checked with \code{npx tsc --noEmit} and \code{npm run build}.
+    \item \textbf{Model Contract \& Statistical Evaluation Tests:} \code{test\_\allowbreak ml\_\allowbreak contract.py}, \code{test\_\allowbreak feature\_\allowbreak extraction.py}, \code{test\_\allowbreak features.py}, and \code{test\_\allowbreak statistical\_\allowbreak eval.py} assert exact 23D/8D/31D vector dimensionality, neutral $Z=1.0$ handling for missing sensors, zero-variance sigma floors, and \code{GroupKFold} leakage immunity.
+    \item \textbf{Adversarial Stress \& Scenario Verification:} Simulated and live probes test physical hardware swaps (HDD/motherboard/$\ge 3$ peripherals), blacklisted VM/OEM spoof strings, fast-impostor ($0.35\times$) and robotic ($1\text{ ms}$) cadences, agent URI shell injection (code~101), concurrent 60\%-balance settlement races, and end-to-end live scripts (\code{test\_\allowbreak live\_\allowbreak api\_\allowbreak verification.py}, \code{test\_\allowbreak live\_\allowbreak e2e.py}).
+    \item \textbf{Observed Suite Baseline \& Security Audit Findings:} Across the 21 \code{pytest} modules (147 collected tests), \textbf{142 tests pass} following targeted security fixes covering static profile signature enforcement in \code{static\_\allowbreak bds\_\allowbreak service.py}, \code{UNREGISTERED\_\allowbreak DEVICE} outcome preservation, and 40-code vocabulary synchronization; the remaining 5 failures reflect persistent \code{hbridge\_\allowbreak bank.db} migration/attempt state (\code{test\_\allowbreak adaptive\_\allowbreak schema.py}, \code{test\_\allowbreak rev003\_\allowbreak migration.py}, and \code{test\_\allowbreak step5\_\allowbreak database.py}) plus stricter Option~A hardware and cadence thresholds applied to legacy synthetic tests in \code{test\_\allowbreak candidate\_\allowbreak pattern\_\allowbreak recognition.py} and \code{test\_\allowbreak device\_\allowbreak mismatch\_\allowbreak rejection.py}. Additionally, an internal 23-scenario adversarial audit identified endpoint-hardening items queued prior to production release: cross-user \code{idempotency\_\allowbreak key} scoping, \code{/email-\allowbreak decision} ownership/OTP validation, \code{/agent/\allowbreak enroll/\allowbreak start} ownership checks, agent zero-keystroke guarding, and \code{Hardware\allowbreak Inspection\allowbreak Lock} propagation into agent routes.
+\end{itemize}
+
+%======================================================================
+\section{Tools \& Technologies}
+%======================================================================
+
+Table~\ref{tab:ch4_tech_stack} catalogs the complete verified technology stack powering H-BRIDGE across client, endpoint, backend, machine-learning, and documentation layers.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{H-BRIDGE Complete Full-Stack \& Machine Learning Technology Matrix}
+\label{tab:ch4_tech_stack}
+\begin{tabularx}{\linewidth}{@{}L{0.21\linewidth}L{0.28\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Architectural}{Layer} & \tableheadtwo{Core Technologies}{\& Libraries} & \tableheadtwo{Verified Role in}{H-BRIDGE} \\
+\midrule
+\textbf{Frontend Web SPA} & React~19.2, TypeScript, Vite~8.3, Tailwind CSS~4.3, Lucide React & Zero-text biometric event listeners, 4-step enrollment UI, live verification polling, receipt inspection, and 8-tab SOC admin portal. \\
+\textbf{Windows Endpoint Agent} & Python~3.12, PowerShell CIM/WMI, Windows DPAPI, \code{psutil}, \code{tpmtool} & Native OS hardware serial acquisition (8 indicators), live load sampling, \code{hbridge-agent://} protocol handler, and Ed25519 payload signing. \\
+\textbf{Backend API \& Core Banking} & FastAPI, Uvicorn, Pydantic~v2, SQLAlchemy~2.0, Alembic & Synchronous REST orchestration, strict schema validation, atomic ordered-lock double-entry settlement, and migration management. \\
+\textbf{Storage \& Cryptographic Security} & SQLite (WAL mode + triggers), \code{cryptography} (Fernet, Ed25519), \code{PBKDF2-SHA256}, PyJWT (HS256) & Encrypted balances/templates, independent profile integrity seals, hash-chained security events, 180s challenges, and role-based access tokens. \\
+\textbf{AI \& Data Science Pipeline} & \code{scikit-learn 1.3.2}, \code{numpy 1.26.4}, \code{pandas 2.1.4}, \code{scipy 1.11.4}, \code{joblib} & Feature engineering, Z-score normalization, \code{GroupKFold} CV, Random Forest / Extra Trees / Gradient Boosting ensembles, and model serialization. \\
+\textbf{Quality Assurance \& Reporting} & \code{pytest 8.x}, FastAPI \code{TestClient}, \code{tsc}, MiKTeX (\code{pdflatex} + TikZ) & Automated backend/ML/security regression suites, TypeScript verification, and vector-graphics thesis compilation. \\
+\bottomrule
+\end{tabularx}
+\end{table}

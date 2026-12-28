@@ -1,0 +1,168 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\newcommand{\code}[1]{\texttt{#1}}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.multipart,shadows}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{slate}{RGB}{55, 65, 81}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\scriptsize,
+    tbl/.style={
+        rectangle split, rectangle split parts=2,
+        draw=#1!85, line width=0.8pt, rounded corners=2.5pt, fill=white,
+        text width=4.1cm, align=left, inner sep=4pt, text=slate,
+        drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.09, fill=black}
+    },
+    rel/.style={-{Stealth[length=1.9mm,width=1.3mm]}, line width=0.8pt, color=slate!80},
+    card/.style={font=\tiny\bfseries, fill=white, inner sep=1pt, text=navy}
+]
+
+\node[font=\large\bfseries, text=navy] at (8.35, 8.2)
+    {H-BRIDGE Entity-Relationship Schema Overview (33 Tables)};
+
+% ---------------- ROW 1: CORE IDENTITY & BANKING ----------------
+\node[tbl=navy] (T_user) at (0.0, 5.6) {
+    \centering\textbf{\color{navy}USERS}
+    \nodepart{second}
+    \textbf{PK} id, username, email\\
+    hashed\_password (PBKDF2)\\
+    bhs\_enrolled, bds\_enrolled, status
+};
+
+\node[tbl=navy] (T_acc) at (5.6, 5.6) {
+    \centering\textbf{\color{navy}ACCOUNTS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} user\_id\\
+    account\_number, currency\\
+    balance\_enc (\textit{Fernet}), is\_frozen
+};
+
+\node[tbl=navy] (T_tx) at (11.2, 5.6) {
+    \centering\textbf{\color{navy}TRANSACTIONS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} account\_id\\
+    transaction\_ref, amount, status\\
+    material\_hash, data\_origin
+};
+
+\node[tbl=navy] (T_led) at (16.7, 5.6) {
+    \centering\textbf{\color{navy}ACCOUNT\_LEDGERS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} transaction\_id, account\_id\\
+    entry\_type (DEBIT/CREDIT)\\
+    amount, balance\_after
+};
+
+% ---------------- ROW 2: CHALLENGES, VERIFICATION & OTP ----------------
+\node[tbl=teal] (T_dev) at (0.0, 1.5) {
+    \centering\textbf{\color{teal}DEVICES}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} user\_id\\
+    device\_identifier, device\_name\\
+    is\_trusted, last\_verified\_at
+};
+
+\node[tbl=indigo] (T_chal) at (5.6, 1.5) {
+    \centering\textbf{\color{indigo}TRANSACTION\_CHALLENGES}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} tx\_id, user\_id, dev\_id\\
+    challenge\_id, nonce, tx\_digest\\
+    bhs\_features\_json, status
+};
+
+\node[tbl=indigo] (T_att) at (11.2, 1.5) {
+    \centering\textbf{\color{indigo}VERIFICATION\_ATTEMPTS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} tx\_id, user\_id\\
+    bhs\_score, bds\_score, hybrid\_score\\
+    gate1\_outcome, decision, latency\_ms
+};
+
+\node[tbl=navy] (T_otp) at (16.7, 1.5) {
+    \centering\textbf{\color{navy}STEP\_UP\_CHALLENGES}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} transaction\_id, user\_id\\
+    otp\_code, attempts, is\_verified\\
+    consumed, consumed\_at
+};
+
+% ---------------- ROW 3: DEVICE PROFILES, BIOMETRICS & GOVERNANCE ----------------
+\node[tbl=teal] (T_dcred) at (0.0, -2.5) {
+    \centering\textbf{\color{teal}DEVICE\_CREDENTIALS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} device\_id\\
+    key\_version, public\_key\_hex\\
+    storage\_type (DPAPI), is\_revoked
+};
+
+\node[tbl=teal] (T_dstat) at (5.6, -2.5) {
+    \centering\textbf{\color{teal}DEVICE\_STATIC\_PROFILES}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} device\_identifier\\
+    indicators\_enc (\textit{Fernet}), version\\
+    profile\_signature (\textit{Ed25519})
+};
+
+\node[tbl=indigo] (T_bprof) at (11.2, -2.5) {
+    \centering\textbf{\color{indigo}BEHAVIOR\_PROFILES}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} user\_id\\
+    mean\_enc, std\_enc (\textit{Fernet}), ver\\
+    profile\_signature (\textit{Ed25519})
+};
+
+\node[tbl=slate] (T_ev) at (16.7, -2.5) {
+    \centering\textbf{\color{slate}SECURITY\_EVENTS}
+    \nodepart{second}
+    \textbf{PK} id \hspace{4pt} \textbf{FK} user\_id\\
+    event\_type (40 codes), severity\\
+    previous\_hash, entry\_hash
+};
+
+% ---------------- ROW 4: ADAPTIVE & RECEIPT LIFECYCLE TABLES ----------------
+\node[tbl=indigo, text width=8.2cm] (T_adap) at (4.0, -5.8) {
+    \centering\textbf{\color{indigo}ADAPTIVE GOVERNANCE SUBSYSTEM (9 Tables, \texttt{rev\_002})}
+    \nodepart{second}
+    \code{adaptive\_cycles}, \code{adaptive\_profiles}, \code{evidence\_transactions}, \code{adaptive\_proposals},\\
+    \code{proposal\_approvals}, \code{profile\_activation\_intents}, \code{reconciliation\_lease}, \code{quarantine\_records}, \code{outbox\_events}
+};
+
+\node[tbl=slate, text width=8.0cm] (T_rec) at (13.4, -5.8) {
+    \centering\textbf{\color{slate}RECEIPT \& LOCK TABLES (\texttt{rev\_003} + 10 SQLite Triggers)}
+    \nodepart{second}
+    \code{settlement\_receipts} (FK \code{transaction\_id}, UNCONSUMED $\rightarrow$ CONSUMED),\\
+    \code{adaptive\_clock\_state} (singleton), \code{hardware\_inspection\_locks}, \code{profile\_update\_ledger}
+};
+
+% Clean Orthogonal Cardinality Connectors (zero text crossings!)
+\draw[rel] (T_user.east) -- node[above, card] {1 : N} (T_acc.west);
+\draw[rel] (T_acc.east) -- node[above, card] {1 : N} (T_tx.west);
+\draw[rel] (T_tx.east) -- node[above, card] {1 : 2} (T_led.west);
+
+\draw[rel] (T_user.south) -- node[right, card] {1 : N} (T_dev.north);
+\draw[rel] (T_dev.south) -- node[right, card] {1 : N} (T_dcred.north);
+\draw[rel] ([yshift=-5mm]T_dev.east) -| (2.85, -2.5) -- (T_dstat.west)
+    node[pos=0.45, above, card] {1 : N};
+
+\draw[rel] (T_tx.south) -- node[right, card] {1 : N} (T_att.north);
+\draw[rel] ([xshift=-1.1cm]T_tx.south) -- ++(0, -0.75) -| (T_chal.north)
+    node[pos=0.25, above, card] {1 : N};
+\draw[rel] ([xshift=1.1cm]T_tx.south) -- ++(0, -0.75) -| (T_otp.north)
+    node[pos=0.25, above, card] {1 : N};
+
+% Users -> Behavior Profiles through clean mid-band corridor (y = -0.5)
+\draw[rel] ([xshift=1.5cm]T_user.south) -- ++(0, -1.0) -| (2.55, -0.5) -| (T_bprof.north)
+    node[pos=0.18, above, card] {1 : N (versions)};
+
+\draw[rel] (T_otp.south) -- (T_ev.north);
+\draw[rel] (T_bprof.south) -- (T_bprof.south |- T_adap.north);
+\draw[rel] ([xshift=1.8cm]T_tx.south) -- ++(0, -0.45) -| (19.65, -5.8) -- (T_rec.east);
+
+\end{tikzpicture}
+\end{document}

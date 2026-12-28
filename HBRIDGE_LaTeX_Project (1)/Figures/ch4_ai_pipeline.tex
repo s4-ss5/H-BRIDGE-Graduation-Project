@@ -1,0 +1,130 @@
+\documentclass[tikz,border=7mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shadows}
+
+\definecolor{navy}{RGB}{24, 58, 96}
+\definecolor{navysoft}{RGB}{242, 246, 251}
+\definecolor{teal}{RGB}{15, 108, 100}
+\definecolor{indigo}{RGB}{63, 55, 145}
+\definecolor{indigosoft}{RGB}{245, 244, 252}
+\definecolor{slate}{RGB}{55, 65, 81}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\footnotesize,
+    blk/.style={
+        draw=#1!80, line width=0.8pt, rounded corners=3.5pt, fill=white,
+        text width=4.1cm, align=left, inner sep=5.5pt, text=slate,
+        drop shadow={shadow xshift=0.6pt, shadow yshift=-0.8pt, opacity=0.09, fill=black}
+    },
+    zone/.style={draw=#1!50, dashed, rounded corners=5pt, inner sep=10pt},
+    ztag/.style={font=\scriptsize\bfseries, text=#1, fill=white, inner xsep=4pt},
+    arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.85pt, color=slate!85},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, text=slate}
+]
+
+\node[font=\large\bfseries, text=navy] at (5.6, 7.95)
+    {H-BRIDGE Multimodal AI Model Architecture \& Training Pipeline};
+
+% ---------------- BAND 1: OFFLINE TRAINING & VALIDATION ----------------
+\node[blk=navy, text width=3.9cm] (tr_data) at (-1.5, 5.5) {
+    \textbf{\color{navy}1. Benchmark Datasets}\\[2pt]
+    $\bullet$ Mendeley BHS (88 users, 1,760)\\
+    $\bullet$ BDS Telemetry (29,432 rows)\\
+    $\bullet$ Real Web/Host sessions (\texttt{v3})
+};
+
+\node[blk=indigo, text width=4.3cm] (tr_cv) at (4.4, 5.5) {
+    \textbf{\color{indigo}2. Split \& Normalization}\\[2pt]
+    $\bullet$ Subject-disjoint \texttt{GroupKFold}\\
+    $\bullet$ Per-user $\mu,\sigma$ + variance floors\\
+    $\bullet$ 31D vector assembly ($23 + 8$)
+};
+
+\node[blk=teal, text width=4.5cm] (tr_models) at (10.6, 5.5) {
+    \textbf{\color{teal}3. Trained Ensembles}\\[2pt]
+    $\bullet$ BHS Universal RF (100 trees, depth 5)\\
+    $\bullet$ BDS Telemetry RF (120 trees, depth 6)\\
+    $\bullet$ Fusion RF (150/7) \& \texttt{gb\_200\_3} (200/3)
+};
+
+\draw[arr] (tr_data.east) -- (tr_cv.west);
+\draw[arr] (tr_cv.east) -- (tr_models.west);
+
+\begin{scope}[on background layer]
+    \node[zone=navy, fill=navysoft, fit=(tr_data)(tr_cv)(tr_models)] (Z_tr) {};
+\end{scope}
+\node[ztag=navy, anchor=west] at ($(Z_tr.north west)+(4mm,0)$)
+    {Offline Research \& Training Pipeline (Zero Leakage Protocol)};
+
+% ---------------- BAND 2: ONLINE INFERENCE PIPELINE ----------------
+% Wide Y gap between BHS row (y = 1.6) and BDS row (y = -2.0) keeps inner concatenation tracks completely clean!
+\node[blk=navy, text width=4.3cm] (inf_bhs) at (-1.5, 1.6) {
+    \textbf{\color{navy}BHS Behavioral Stream}\\[2pt]
+    $\bullet$ 12 Keystroke + 9 Mouse features\\
+    $\bullet$ Fast bound: $\min(\sigma, 0.35\mu)$ if $x<\mu$\\
+    $\bullet$ $+ L_1, L_2$ norms $\rightarrow$ \textbf{23D vector}
+};
+
+\node[blk=indigo, text width=3.5cm] (m_bhs) at (4.2, 1.6) {
+    \textbf{\color{indigo}BHS Verifier RF}\\[2pt]
+    100 Trees $\rightarrow S_{\text{BHS}} \in [0, 1]$\\
+    Authentic if $\ge 0.50$, $L_2 \le 5.5$
+};
+
+\node[blk=teal, text width=4.3cm] (inf_bds) at (-1.5, -2.0) {
+    \textbf{\color{teal}BDS Telemetry Stream}\\[2pt]
+    $\bullet$ 6 OS metrics (CPU, Load, RAM, Bat)\\
+    $\bullet$ Missing sensors $\rightarrow Z = 1.0$ (ADR-08)\\
+    $\bullet$ $+ L_1, L_2$ norms $\rightarrow$ \textbf{8D vector}
+};
+
+\node[blk=indigo, text width=3.5cm] (m_bds) at (4.2, -2.0) {
+    \textbf{\color{indigo}BDS Verifier RF}\\[2pt]
+    120 Trees $\rightarrow S_{\text{BDS}} \in [0, 1]$\\
+    Workstation anomaly score
+};
+
+% Concatenation & Fusion Verdict
+\node[blk=indigo, text width=3.6cm] (concat) at (9.3, -0.2) {
+    \textbf{\color{indigo}31D Feature Concat}\\[2pt]
+    $\mathbf{X}_{\text{hybrid}} = [\mathbf{Z}_{\text{BHS}} \,\|\, \mathbf{Z}_{\text{BDS}}]$\\
+    \texttt{gb\_200\_3} Gradient Boosting\\
+    $\rightarrow S_{\text{hybrid}} \in [0, 1]$
+};
+
+\node[blk=navy, text width=3.2cm] (pol) at (14.1, -0.2) {
+    \textbf{\color{navy}Policy Decision}\\[2pt]
+    Gate 1 OK \& $S_{\text{hyb}}$:\\
+    $\bullet$ Approve\\
+    $\bullet$ Step-Up 6-digit OTP\\
+    $\bullet$ Hold / Reject
+};
+
+\draw[arr] (inf_bhs.east) -- (m_bhs.west);
+\draw[arr] (inf_bds.east) -- (m_bds.west);
+
+% Route 23D & 8D feature vectors through the CLEAN OPEN MIDDLE CHANNEL (y = +0.15 and y = -0.55) directly into 31D Concat!
+\draw[arr, color=indigo] ([yshift=-6mm]inf_bhs.east) -- ++(0.65, 0) |- (6.7, 0.1) -- ([yshift=4mm]concat.west);
+\draw[arr, color=teal]   ([yshift=6mm]inf_bds.east)  -- ++(0.65, 0) |- (6.7, -0.5) -- ([yshift=-4mm]concat.west);
+\node[lbl, text=indigo] at (3.2, 0.1) {23D $Z_{\text{BHS}}$};
+\node[lbl, text=teal]   at (3.2, -0.5){8D $Z_{\text{BDS}}$};
+
+\draw[arr, color=indigo] (concat.east) -- (pol.west);
+
+% Deploy arrow from offline models down to serving nodes
+\draw[arr, dashed, color=teal] (tr_models.south) -- (10.6, 3.55) -| (m_bhs.north);
+\draw[arr, dashed, color=teal] (10.6, 3.55) -| (concat.north);
+\node[lbl, text=teal] at (7.3, 3.55) {Deployed as FastAPI singletons (\texttt{.joblib})};
+
+\begin{scope}[on background layer]
+    \node[zone=indigo, fill=indigosoft!65, fit=(inf_bhs)(m_bhs)(inf_bds)(m_bds)(concat)(pol)] (Z_inf) {};
+\end{scope}
+\node[ztag=indigo, anchor=west] at ($(Z_inf.north west)+(4mm,0)$)
+    {Online Server-Side Inference Pipeline};
+
+\end{tikzpicture}
+\end{document}

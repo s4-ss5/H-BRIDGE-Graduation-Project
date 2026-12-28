@@ -1,0 +1,6 @@
+{
+  "trusted_backend_origin": "http://127.0.0.1:8000",
+  "request_timeout_seconds": 15,
+  "device_id": "DEV_PRIMARY_DESKTOP",
+  "allow_insecure_localhost": true
+}

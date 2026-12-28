@@ -1,0 +1,30 @@
+{
+  "DEV_PRIMARY_DESKTOP": {
+    "device_id": "DEV_PRIMARY_DESKTOP",
+    "description": "Authorized Primary Desktop Workstation",
+    "mean": {
+      "cpu_temperature": 44.0,
+      "cpu_usage": 20.0,
+      "cpu_load": 0.5,
+      "memory_usage": 62.0,
+      "battery_level": 88.0,
+      "cpu_power": 32.0
+    },
+    "std": {
+      "cpu_temperature": 15.0,
+      "cpu_usage": 25.0,
+      "cpu_load": 2.5,
+      "memory_usage": 18.0,
+      "battery_level": 20.0,
+      "cpu_power": 16.0
+    },
+    "quantiles": {
+      "cpu_temperature": { "q25": 35.0, "q50": 44.0, "q75": 55.0 },
+      "cpu_usage": { "q25": 5.0, "q50": 20.0, "q75": 45.0 },
+      "cpu_load": { "q25": 0.0, "q50": 0.5, "q75": 2.0 },
+      "memory_usage": { "q25": 45.0, "q50": 62.0, "q75": 75.0 },
+      "battery_level": { "q25": 70.0, "q50": 88.0, "q75": 100.0 },
+      "cpu_power": { "q25": 20.0, "q50": 32.0, "q75": 48.0 }
+    }
+  }
+}

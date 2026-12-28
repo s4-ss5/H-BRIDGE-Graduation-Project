@@ -1,0 +1,51 @@
+
+================================================================================
+CHAMPION 1: PER-USER VERIFICATION (EXTRA TREES CLASSIFIER)
+================================================================================
+Architecture: 50 Extremely Randomized Trees, max_depth=4
+Protocol: 5-Fold Stratified Cross-Validation across all 88 users
+Per-User Extra Trees Accuracy:  87.78% (Baseline Decision Tree: 77.10% -> Gain: +10.68%)
+Per-User Extra Trees F1-Score:  88.35% (Baseline Decision Tree: 75.73% -> Gain: +12.62%)
+False Acceptance Rate (FAR):    16.36%
+False Rejection Rate (FRR):     8.07% (Dropped from 20.45% baseline!)
+
+Top 10 Most Discriminatory Biometric Features:
+   1. dwell_median          : 10.39% importance
+   2. dwell_std             :  8.64% importance
+   3. dwell_mean            :  7.54% importance
+   4. movement_count        :  6.25% importance
+   5. flight_iqr            :  5.44% importance
+   6. key_rate              :  5.36% importance
+   7. dwell_iqr             :  5.26% importance
+   8. traj_mean             :  5.20% importance
+   9. flight_median         :  4.50% importance
+  10. dwell_flight_ratio    :  4.35% importance
+
+================================================================================
+CHAMPION 2: TEMPLATE-RELATIVE UNIVERSAL VERIFIER (RANDOM FOREST)
+================================================================================
+Architecture: 100 Random Forest Trees, max_depth=5
+Protocol: 5 Enrollment Genuine Sessions per User; Evaluated on Unseen Users (GroupKFold)
+Universal Template RF Accuracy:     85.66% (Baseline RF: 77.83% -> Gain: +7.83%)
+Universal Template RF Precision:    83.51%
+Universal Template RF Recall:       71.31%
+Universal Template RF F1-Score:     76.75% (Baseline RF: 66.41% -> Gain: +10.34%)
+Area Under ROC Curve (ROC-AUC):     0.9149 (Baseline RF: 0.8431 -> Gain: +0.0718)
+Equal Error Rate (EER):             17.40%
+False Acceptance Rate (FAR):        7.17%
+False Rejection Rate (FRR):         28.69%
+
+Serialized production champion bundle to: bhs_universal_verifier_champion.joblib
+Saved: bhs_champion_feature_importance.png
+Saved: bhs_champion_confusion_matrices.png
+Saved: bhs_champion_roc_curve.png
+
+================================================================================
+REAL-TIME TRANSACTION VERIFICATION INFERENCE DEMONSTRATION
+================================================================================
+Test A [User 1, True Session #10]:
+  -> Prediction: [AUTHENTIC CARDHOLDER] | Confidence: 82.4%
+Test B [User 1, Impostor Attack #1]:
+  -> Prediction: [UNAUTHORIZED IMPOSTOR] | Confidence: 85.9%
+
+Saved final results CSV to: BHS_champion_model_results.csv

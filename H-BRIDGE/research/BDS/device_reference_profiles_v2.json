@@ -1,0 +1,33 @@
+{
+  "_metadata": {
+    "note": "Calibrated reference profile for DEV_PRIMARY_DESKTOP reflecting realistic Windows desktop operational baselines with natural variance margins (Phase 3 & 4 resolution).",
+    "sigma_floors_applied": {
+      "cpu_temperature": 1.0,
+      "cpu_usage": 2.0,
+      "cpu_load": 0.5,
+      "memory_usage": 1.0,
+      "battery_level": 1.0,
+      "cpu_power": 1.5
+    }
+  },
+  "DEV_PRIMARY_DESKTOP": {
+    "device_id": "DEV_PRIMARY_DESKTOP",
+    "description": "Authorized Primary Desktop Workstation (calibrated operational baseline)",
+    "mean": {
+      "cpu_temperature": 44.0,
+      "cpu_usage": 25.0,
+      "cpu_load": 1.2,
+      "memory_usage": 60.0,
+      "battery_level": 90.0,
+      "cpu_power": 35.0
+    },
+    "std": {
+      "cpu_temperature": 15.0,
+      "cpu_usage": 22.0,
+      "cpu_load": 2.0,
+      "memory_usage": 18.0,
+      "battery_level": 15.0,
+      "cpu_power": 15.0
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "system": "Behavioural Human Signatures (BHS)",
+  "project": "H-BRIDGE Graduation Project",
+  "recovery_timestamp": "2026-10-22T01:48:45+03:00",
+  "status": "Recovered and verified end to end",
+  "dataset": {
+    "official_name": "Behaviour Biometrics Dataset",
+    "publisher": "Mendeley Data",
+    "institution": "Computer Science Department, Edge Hill University, UK",
+    "authors": [
+      "Nonso Nnamoko",
+      "Joe Barrowclough",
+      "Mark Liptrott",
+      "Ioannis Korkontzelos"
+    ],
+    "doi": "10.17632/fnf8b85kr6.1",
+    "url": "https://data.mendeley.com/datasets/fnf8b85kr6/1",
+    "version": 1,
+    "license": "CC BY 4.0",
+    "participants": 88,
+    "total_sessions": 1760,
+    "genuine_sessions": 880,
+    "impostor_sessions": 880,
+    "sessions_per_user": 20,
+    "genuine_per_user": 10,
+    "impostor_per_user": 10,
+    "raw_files_count": 88,
+    "raw_format": "JSON (.json)",
+    "processed_format": "CSV (.csv), Excel (.xlsx)"
+  },
+  "restored_source_files": [
+    {
+      "filename": "generate_final_BHS_feature_table.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 206,
+      "purpose": "Consolidates raw keystroke and mouse event dynamics into normalized feature tables, eliminating return-chord trajectory and flight-time divisor bugs."
+    },
+    {
+      "filename": "validate_final_BHS_dataset.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 176,
+      "purpose": "Runs 7 automated data-quality and invariant checks against all 1,760 sessions; verifies 100% concordance with published Excel baseline."
+    },
+    {
+      "filename": "train_enhanced_bhs_biometrics.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 366,
+      "purpose": "Extracts 21 multi-dimensional biometric features, saves BHS_enhanced_feature_dataset.csv, and benchmarks 8 machine learning algorithms."
+    },
+    {
+      "filename": "train_champion_bhs_model.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 385,
+      "purpose": "Trains and serializes Champion Model 1 (Per-User Extra Trees) and Champion Model 2 (Universal Random Forest Verifier)."
+    },
+    {
+      "filename": "test_champion_model_robustness.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 219,
+      "purpose": "Executes 6 QA robustness batteries (batch sanity, latency SLA, noise resilience, malformed inputs, dynamic threshold sweep)."
+    },
+    {
+      "filename": "biometric_verifier_app.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 481,
+      "purpose": "Interactive FinTech Biometric Fraud Verification Web Dashboard & Test Harness running on port 8055."
+    },
+    {
+      "filename": "test_live_app_endpoints.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 40,
+      "purpose": "Automated HTTP client testing live API endpoints and automated QA scoring."
+    },
+    {
+      "filename": "run_full_system_test.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 155,
+      "purpose": "End-to-end multi-phase verification executing REST API checks, robustness testing, and live cardholder transactions."
+    },
+    {
+      "filename": "visual_test_monitor.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 327,
+      "purpose": "Generates telemetry plots, performance charts, and visual monitoring dashboards."
+    },
+    {
+      "filename": "audit_bhs_event_pairing_and_protocols.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 252,
+      "purpose": "Audits key-event pairing rules, Kivy framework event timestamps, and mouse trajectory sampling."
+    },
+    {
+      "filename": "train_bhs_biometric_benchmarks.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 249,
+      "purpose": "Historical benchmark evaluation across repeated stratified folds."
+    },
+    {
+      "filename": "train_bhs_user_independent_models.py",
+      "status": "Recovered from chat evidence and verified",
+      "lines": 148,
+      "purpose": "Evaluates user-independent model generalization across unseen subject groups."
+    }
+  ],
+  "model_artifacts": {
+    "universal_verifier": {
+      "filename": "bhs_universal_verifier_champion.joblib",
+      "size_bytes": 525850,
+      "algorithm": "RandomForestClassifier",
+      "n_estimators": 100,
+      "max_depth": 5,
+      "input_dimension": 23,
+      "enrolled_users": 88,
+      "performance": {
+        "roc_auc": 0.9170,
+        "far": 0.0978,
+        "frr": 0.3004,
+        "eer": 0.1546,
+        "accuracy": 0.8347,
+        "precision": 0.7860,
+        "recall": 0.6996,
+        "f1": 0.7355
+      }
+    },
+    "per_user_champion": {
+      "algorithm": "ExtraTreesClassifier",
+      "n_estimators": 50,
+      "max_depth": 4,
+      "input_dimension": 21,
+      "evaluation_protocol": "5-Fold Stratified Cross-Validation across 88 users",
+      "performance": {
+        "accuracy": 0.8778,
+        "f1": 0.8835,
+        "far": 0.1636,
+        "frr": 0.0807
+      }
+    }
+  },
+  "feature_engineering": {
+    "raw_biomechanical_features": 21,
+    "template_relative_features": 23,
+    "feature_groups": {
+      "keystroke_dwell": ["dwell_mean", "dwell_std", "dwell_median", "dwell_iqr"],
+      "keystroke_flight": ["flight_mean", "flight_std", "flight_median", "flight_iqr", "zero_flight_ratio"],
+      "keystroke_rhythm": ["key_rate", "total_key_time", "dwell_flight_ratio", "dwell_count", "flight_count"],
+      "mouse_kinematics": ["traj_mean", "traj_std", "traj_sum", "mouse_vel_mean", "mouse_vel_max", "movement_count"]
+    },
+    "distance_metrics": ["manhattan_dist", "euclidean_dist"]
+  },
+  "qa_test_battery_results": {
+    "battery_1_artifact_integrity": "PASSED (schema verified)",
+    "battery_2_batch_inference": "PASSED (1,760 sessions scored, 0 errors)",
+    "battery_3_latency_sla": "PASSED (Mean latency 6.305 ms, Single-core throughput 158.6 tx/s)",
+    "battery_4_noise_resilience": "PASSED (Graceful degradation under Gaussian noise up to 35%)",
+    "battery_5_edge_case_robustness": "PASSED (Safely blocks all-zero, micro-timing, and 100x latency attacks)",
+    "battery_6_security_sweep": "PASSED (FAR drops to 0.23% at threshold 0.80)"
+  },
+  "backend_integration_status": {
+    "service_module": "backend/app/verification/bhs_service.py",
+    "integration_points": [
+      "Full API authentication and transfer flow",
+      "Multimodal fusion scoring (BHS + BDS + Policy Engine)",
+      "Dynamic risk-based step-up authentication via security OTP",
+      "Atomic transfer execution gating"
+    ],
+    "backend_pytest_result": "5 PASSED, 0 FAILED (100% success)"
+  }
+}

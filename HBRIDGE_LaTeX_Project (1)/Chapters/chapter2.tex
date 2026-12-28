@@ -1,0 +1,448 @@
+%======================================================================
+% Chapters/chapter2.tex
+%======================================================================
+\chapter{Background, Literature Review, and System Context}
+
+\section{Introduction}
+
+This chapter combines two essential perspectives:
+
+\begin{enumerate}
+    \item \textbf{The AI and Biometrics Research Background:} The statistical concepts, machine-learning models, benchmark datasets, and prior studies that support behavioral human verification and host device identification.
+    \item \textbf{The Application and System Engineering Context:} The architectural patterns, cryptographic protocols, endpoint security boundaries, and privacy safeguards needed to operationalize machine-learning models inside an online financial application.
+\end{enumerate}
+
+The chapter is organized as follows:
+
+\begin{itemize}
+    \item \textbf{Section 2.2} defines the domain context, threat landscape, and practical motivation.
+    \item \textbf{Section 2.3} reviews the theoretical foundations of behavioral biometrics, device fingerprinting, machine-learning algorithms, and prior art.
+    \item \textbf{Section 2.4} surveys related commercial and academic systems and describes common integration patterns.
+    \item \textbf{Section 2.5} analyzes candidate datasets, ground-truth annotation, preprocessing pipelines, and data ethics.
+    \item \textbf{Section 2.6} examines model families from the literature, defines the complete 31-dimensional feature vector, and discusses inference-time constraints.
+    \item \textbf{Section 2.7} outlines the engineering tools, frameworks, and MLOps considerations.
+    \item \textbf{Section 2.8} covers data privacy regulations (GDPR), profile security, profile poisoning defenses, and ethical considerations.
+    \item \textbf{Section 2.9} presents a comparative gap analysis of prior art versus H-BRIDGE.
+    \item \textbf{Section 2.10} articulates the initial design rationale for model selection, feature-level fusion, and server-side inference.
+    \item \textbf{Section 2.11} summarizes the chapter and transitions to Chapter 3.
+\end{itemize}
+
+\section{Domain Background \& Motivation}
+
+The operational domain of this work is \textbf{transaction-level security in digital financial services}, including online retail banking, wire transfers, and high-privilege account management. Three stakeholder groups share an interest in this domain:
+
+\begin{itemize}
+    \item \textbf{Service Providers:} Carry legal and financial liability for unauthorized transfers and face regulatory penalties for fraud compliance failures.
+    \item \textbf{Security Administrators \& Fraud Operations:} Require explainable, low-false-alarm alerts and tamper-evident audit trails to investigate suspicious transfers.
+    \item \textbf{End Users:} Require robust protection against account compromise while expecting a seamless banking experience free from intrusive, repetitive authentication challenges.
+\end{itemize}
+
+\subsection*{Threat Landscape and the Session--Human Identity Gap}
+
+Conventional web authentication relies on a shared secret (password) and an initial second factor (SMS OTP or authenticator app) to establish an authenticated session. Once authenticated, the server issues a session token (such as a JSON Web Token or HTTP session cookie). From that point forward, traditional web architectures treat all subsequent HTTP requests bearing that token as authorized~\cite{legg2017}.
+
+This creates a critical vulnerability: \textbf{credentials and session tokens prove possession of an active session, not the ongoing identity of the person acting at that moment}~\cite{legg2017}. This vulnerability is exploited across three common attack vectors:
+
+\begin{enumerate}
+    \item \textbf{Physical Session Takeover:} A legitimate user authenticates on a trusted computer in an office or home environment and steps away. An insider or unauthorized person can access the unlocked terminal and submit financial transfers using valid credentials and an authorized machine~\cite{legg2017}.
+    \item \textbf{Remote Session Hijacking:} Infostealer malware (such as Lumma or RedLine) exfiltrates session cookies from client browsers. Attackers import these cookies into remote browsers to execute unauthorized payments, completely bypassing login-time MFA.
+    \item \textbf{Automated Credential Stuffing:} Scripted bots use stolen credentials through automated browsers with rotating IP addresses to submit unauthorized transactions.
+\end{enumerate}
+
+The magnitude of this threat is demonstrated by recent industry data:
+
+\begin{itemize}
+    \item \textbf{Javelin Strategy \& Research (2026):} Account takeover fraud remained the costliest form of identity fraud in the United States in 2025, producing losses exceeding \textbf{\$15 billion} across 6 million consumers, an 18\% increase from 2024~\cite{javelin2026}.
+    \item \textbf{Federal Bureau of Investigation (FBI) IC3 (2025/2026):} Recorded \textbf{\$20.877 billion} in reported cybercrime losses in 2025 (a 26\% year-over-year surge), with cyber-enabled fraud accounting for nearly 85\% of total losses~\cite{fbi2026}.
+    \item \textbf{Signifyd (2026):} Reported a \textbf{78\% year-over-year increase} in account takeover attempts across merchant networks between January and April 2026~\cite{signifyd2026}.
+\end{itemize}
+
+Transaction-triggered verification---which checks the consistency of the physical device and the behavioral typing cadence at the moment a transfer is submitted---directly addresses these vulnerabilities without burdening users with continuous authentication during ordinary browsing.
+
+\section{Theoretical Background}
+
+\subsection{Behavioral Human Signatures (BHS)}
+
+Behavioral biometrics identify a person from habitual, neuromuscular patterns exhibited during human-computer interaction, rather than physiological traits (like fingerprints or iris scans) or shared secrets~\cite{gamboa2004,podapati2025}. Three primary modalities are relevant to desktop environments:
+
+\begin{itemize}
+    \item \textbf{Keystroke Dynamics:} When a person types, their motor habits produce distinctive timing cadences~\cite{roth2014,killourhy2009}. These are quantified through:
+    \begin{itemize}
+        \item \textit{Key Dwell Time ($t_{\text{dwell}}$):} The duration a physical key remains pressed ($t_{\text{keyup}} - t_{\text{keydown}}$).
+        \item \textit{Inter-Key Flight Time ($t_{\text{flight}}$):} The time between releasing one key and pressing the next ($t_{\text{keydown},i+1} - t_{\text{keyup},i}$).
+        \item \textit{Key-to-Key Latency ($t_{\text{latency}}$):} The elapsed time between consecutive key presses ($t_{\text{keydown},i+1} - t_{\text{keydown},i}$).
+    \end{itemize}
+    Foundational studies by Killourhy and Maxion~\cite{killourhy2009} and Roth et al.~\cite{roth2014} demonstrated that keystroke timing profiles can reliably differentiate users under controlled conditions.
+    \item \textbf{Mouse Dynamics:} Mouse cursor velocity, acceleration, angular curvature, and click durations reflect individual motor skills and cognitive processing~\cite{gamboa2004,shen2013}. Shen et al.~\cite{shen2013} and Gamboa and Fred~\cite{gamboa2004} showed that angle transitions and movement speed provide valuable continuous identity signals.
+    \item \textbf{Browsing \& Navigational Behavior:} Higher-level interaction characteristics, such as page dwell pauses, form completion pacing, and input sequences, provide complementary contextual evidence~\cite{brocardo2014,abramson2013}.
+\end{itemize}
+
+\textbf{The Challenge of Intra-Subject Variability:} Unlike physiological biometrics, behavioral biometrics exhibit natural intra-user variance~\cite{roth2014,killourhy2009}. An individual's typing rhythm changes with physical fatigue, emotional stress, distraction, caffeine intake, task urgency, and different physical keyboards. Models relying solely on behavioral biometrics risk elevated False Rejection Rates (FRR) unless combined with complementary identity signals.
+
+\subsection{Behavioral Device Signatures (BDS)}
+
+Device fingerprinting identifies and corroborates a client computing endpoint using measurable hardware and operating-system characteristics:
+
+\begin{itemize}
+    \item \textbf{Physical Hardware Identifiers:} Grounded in silicon and firmware properties:
+    \begin{itemize}
+        \item System Universally Unique Identifier (SMBIOS UUID)~\cite{dmtf2023}.
+        \item Motherboard printed circuit board (PCB) serial number.
+        \item BIOS/UEFI firmware serial number and version.
+        \item CPU model, stepping, and architecture flags.
+        \item Trusted Platform Module (TPM 2.0) presence and manufacturer identity~\cite{tcg2019}.
+        \item Peripheral serials: Physical disk drive serials, GPU PCI IDs~\cite{laor2022}, and physical MAC addresses.
+    \end{itemize}
+    \item \textbf{Dynamic Operating-System Workload Telemetry:} Reflects real-time system performance and workload state:
+    \begin{itemize}
+        \item CPU Processor Utilization (\%).
+        \item CPU Package Temperature ($^\circ$C).
+        \item System Run-Queue Load Average.
+        \item Virtual Memory Working Set Utilization (\%).
+        \item Battery Charge Level (\%) and AC Line Status.
+        \item Estimated CPU Package Power (Watts)~\cite{botvinnik2023}.
+    \end{itemize}
+    \item \textbf{Hardware Availability and Permissions:} Measurements like CPU package temperature and power draw cannot be read universally across all Windows machines without specialized vendor drivers or administrative permissions. In H-BRIDGE, the native Windows agent enforces an \textbf{honest sentinel policy (ADR-08)}: if a hardware sensor is unreadable or unsupported, it is explicitly reported as \code{NOT\_APPLICABLE} and scored neutrally ($Z = 1.0$), rather than fabricating synthetic measurements.
+\end{itemize}
+
+\subsection{Machine-Learning Concepts Used in This Project}
+
+\begin{itemize}
+    \item \textbf{One-Class \& Anomaly Detection:} In transaction verification, training datasets typically possess labeled observations for the enrolled account owner, while negative (impostor) data is either absent or limited. Models learn a statistical envelope representing normal behavior and flag significant deviations as anomalies. Common approaches include One-Class SVM~\cite{shen2013,abramson2013}, Mahalanobis distance metrics~\cite{pannell2010,legg2017}, and distance-based anomaly detectors~\cite{killourhy2009}.
+    \item \textbf{Feature Extraction \& Normalization:} Raw timestamped event streams must be converted into numerical feature vectors. Features are normalized using per-user enrollment parameters:
+    \begin{equation}
+        Z_j = \frac{x_j - \mu_j}{\max(\sigma_j,\, 1.0 \times 10^{-4})}
+        \label{eq:zscore_ch2_1}
+    \end{equation}
+    The variance floor ($1.0 \times 10^{-4}$) prevents division-by-zero on features with zero enrollment variance.
+    \item \textbf{Ensemble Classification (Random Forest):} Supervised ensemble classifiers combine multiple decision trees to model complex non-linear feature interactions~\cite{botvinnik2023,brocardo2014,abramson2013}.
+    \item \textbf{Probability Calibration:} The raw output of a Random Forest represents the fraction of decision trees voting for a class, which does not constitute a true Bayesian posterior probability. To ensure that decision thresholds correspond to meaningful risk levels, probability calibration techniques---such as Platt scaling (sigmoid calibration) or isotonic regression fitted on a separate validation split---must be applied if probabilistic guarantees are claimed.
+    \item \textbf{Feature-Level Fusion:} Multimodal signals can be combined at the score level (averaging separate model outputs), the decision level (boolean logic), or the feature level. H-BRIDGE adopts \textbf{early feature-level fusion}~\cite{ramirez2017}, concatenating normalized BHS and BDS deviation vectors into a unified vector ($X_{\text{hybrid}} \in \mathbb{R}^{31}$) before model evaluation. High-dimensional feature concatenation allows the classifier to discover cross-modal correlations, provided that variance floors prevent numerical instability~\cite{ramirez2017}.
+    \item \textbf{Evaluation Metrics:} Verification performance is evaluated using standard biometric criteria~\cite{killourhy2009,abramson2013}:
+    \begin{itemize}
+        \item \textit{False Acceptance Rate (FAR):} The proportion of impostor transactions incorrectly classified as legitimate.
+        \item \textit{False Rejection Rate (FRR):} The proportion of legitimate transactions incorrectly flagged or rejected.
+        \item \textit{Equal Error Rate (EER):} The operating threshold where $\text{FAR} = \text{FRR}$, indicating overall discrimination capacity.
+        \item \textit{ROC-AUC:} The Area Under the Receiver Operating Characteristic Curve, quantifying discrimination across all decision thresholds.
+    \end{itemize}
+    \item \textbf{Concept Drift \& Adaptive Updating:} Human behavioral biometrics drift over time due to habituation or ergonomics. A static baseline profile becomes unrepresentative, causing FRRs to climb. Adaptive updating gradually adjusts baseline profiles using verified legitimate observations.
+\end{itemize}
+
+\subsection{Prior Art in Similar AI Solutions}
+
+Early host-based intrusion detection systems profiled user activity using standard-deviation thresholds, but suffered from high false-positive rates due to rigid boundaries~\cite{pannell2010}. Subsequent research by Legg et al.~\cite{legg2017} improved anomaly detection by combining user and role profiles with PCA and Mahalanobis distance metrics.
+
+Over the past two decades, researchers advanced specific modalities:
+
+\begin{itemize}
+    \item Killourhy and Maxion~\cite{killourhy2009} compared 14 anomaly detection algorithms on keystroke dynamics, establishing Manhattan and Euclidean distance baselines.
+    \item Roth et al.~\cite{roth2014} and Shen et al.~\cite{shen2013} demonstrated that keystroke and mouse dynamics could authenticate users continuously during desktop sessions.
+    \item In recent years, deep learning has been applied to behavioral and system logs:
+    \begin{itemize}
+        \item \textbf{Lantzos et al. (2026):} Proposed continuous behavioral authentication via multi-expert BERT analysis~\cite{lantzos2026}. Notably, this work focuses on Android system logs---analyzing mobile device state, network identity, battery timing, and Wi-Fi topology---rather than desktop keystroke or mouse dynamics.
+        \item \textbf{Podapati, Nigam, and Das (2025):} Published a comprehensive Systematization of Knowledge (SoK) on context- and behavior-aware adaptive authentication~\cite{podapati2025}, identifying high user resistance to frequent authentication prompts, limited explainability, and elevated false-positive rates in existing adaptive mobile frameworks.
+    \end{itemize}
+    \item Aneja et al. (2018): Applied deep learning architectures to IoT device fingerprinting using network traffic timing signals~\cite{aneja2018}.
+\end{itemize}
+
+\section{Related Systems \& Integrations}
+
+\subsection{Commercial and Academic Approaches}
+
+Modern fraud prevention systems combine several layers of evidence:
+
+\begin{itemize}
+    \item \textbf{Commercial Behavioral Risk Platforms:} Platforms such as \textbf{BioCatch} and \textbf{BehavioSec (LexisNexis)} monitor in-session mouse dynamics, swipe behavior, and typing cadence to detect remote desktop takeovers and automated bots. Identity management systems like \textbf{Duo Security} and \textbf{Okta Adaptive MFA} evaluate IP reputation, geolocation velocity, and device management compliance to enforce risk-based step-up authentication.
+    \item \textbf{FIDO2 / WebAuthn:} The FIDO2 / WebAuthn standard (combining W3C Web Authentication and the FIDO Client to Authenticator Protocol, CTAP~\cite{webauthn2021}) provides hardware-backed public-key authentication using local platform authenticators (such as Windows Hello, Touch ID, or security keys). While FIDO2 provides cryptographic proof of device possession at login, it does not evaluate continuous behavioral biometrics or dynamic machine state during the session.
+\end{itemize}
+
+\subsection{Limitations of Prior Art}
+
+The literature reviewed reveals three recurring limitations:
+
+\begin{enumerate}
+    \item \textbf{Modality Isolation:} Academic studies almost universally evaluate the human~\cite{roth2014,brocardo2014,gamboa2004,shen2013,killourhy2009,abramson2013} or the device~\cite{marian2012,laor2022,botvinnik2023,aneja2018,uluagac2013,bezawada2018} in complete isolation. Few studies explore early feature-level fusion combining both signals.
+    \item \textbf{Offline Evaluation vs. Operational Context:} Most research prototypes are evaluated offline on static, pre-recorded CSV files. They do not demonstrate how data is harvested in real time from browser interfaces, how hardware extraction bypasses sandbox restrictions, or how verification integrates with an atomic financial ledger.
+    \item \textbf{User Friction and Prompt Fatigue:} As documented by Podapati et al.~\cite{podapati2025}, continuous or overly sensitive verification prototypes frequently alienate users with intrusive authentication challenges and opaque ``black-box'' rejections.
+\end{enumerate}
+
+\subsection{Enterprise Integration Patterns}
+
+In production environments, machine-learning verification models are integrated using several standard patterns:
+
+\begin{itemize}
+    \item \textbf{RESTful Microservices:} The verification engine runs as an independent service (such as FastAPI). The web application sends telemetry payloads via JSON over TLS and receives an asynchronous risk score and policy decision.
+    \item \textbf{Server-Side vs. Edge Inference:} Centralized server-side inference ensures that proprietary model weights and sensitive user reference profiles remain securely protected within the corporate perimeter. Edge (in-browser) inference reduces server load, but exposes model internals to reverse engineering and complicates profile synchronization.
+    \item \textbf{Multi-Tiered Risk Flow:} Rather than imposing a binary pass/fail rule, systems employ a tri-state policy: low-risk requests pass (\code{ALLOW}), medium-risk requests trigger a step-up confirmation challenge (\code{CONFIRM}), and high-risk or hardware-mismatched requests are blocked (\code{REJECT}).
+\end{itemize}
+
+\section{Datasets, Benchmarks \& Data Pipeline}
+
+\subsection{Candidate Datasets}
+
+To evaluate the H-BRIDGE framework, several candidate data sources were analyzed:
+
+\begin{itemize}
+    \item \textbf{Keystroke Dynamics:} The benchmark dataset compiled by Killourhy and Maxion~\cite{killourhy2009}, containing 51 subjects typing a static password string across 400 repetitions over multiple sessions.
+    \item \textbf{Mouse Dynamics:} Public corpora, such as the Balabit Mouse Dynamics Challenge dataset and the fixed-task dataset of Shen et al.~\cite{shen2013}, capturing trajectory coordinates, velocity, and angular transitions.
+    \item \textbf{Primary BHS Benchmark Dataset (Behaviour Biometrics Dataset~\cite{mendeley2021}):} Hosted on Mendeley Data (\code{doi:10.17632/fnf8b85kr6.1}), this corpus provides keystroke, mouse, and touchscreen dynamics collected from \textbf{88 human participants} across \textbf{1,760 financial data-entry instances} (entering credit card credentials in a desktop interface), comprising 10 legitimate and 10 illegitimate trials per participant. The dataset is provided in raw JSON event logs and processed JSON/XLSX tabular representations.
+    \item \textbf{Primary BDS Telemetry Dataset (\code{bds\_device\_telemetry\_sample.csv}):} An internal project dataset comprising \textbf{29,432 continuous time-series records} captured from a reference workstation (\code{pc1}) at 10.0~Hz, tracking 6 operating-system performance counters across normal desktop activity (14,466 legitimate rows) and heavy processor stress/workload spikes (14,966 anomaly rows).
+\end{itemize}
+
+\subsection{Ground Truth and the Synthetic Pairing Protocol}
+
+In verification classification, ground truth is formulated across binary categories: Genuine ($y = 1$) vs. Impostor ($y = 0$).
+
+Because the public BHS dataset does not contain host hardware telemetry, H-BRIDGE establishes a \textbf{two-stage evaluation protocol}:
+
+\begin{enumerate}
+    \item \textbf{Independent Benchmark Evaluation:} BHS models are evaluated independently on the public dataset~\cite{mendeley2021}, while BDS models are evaluated independently on the collected workstation telemetry dataset.
+    \item \textbf{Hybrid Integration Evaluation (Constructed Pairing):} BHS behavioral trials are systematically associated with BDS telemetry records across four operational scenarios:
+    \begin{itemize}
+        \item \textit{Scenario 1 (Genuine):} Registered user paired with registered device telemetry $\rightarrow$ Expected: \code{ALLOW}.
+        \item \textit{Scenario 2 (Impostor Human):} Different user paired with registered device telemetry $\rightarrow$ Expected: \code{CONFIRM} or \code{REJECT}.
+        \item \textit{Scenario 3 (Impostor Device):} Registered user paired with unregistered device telemetry $\rightarrow$ Expected: \code{CONFIRM} or \code{REJECT}.
+        \item \textit{Scenario 4 (Dual Impostor):} Different user paired with unregistered device telemetry $\rightarrow$ Expected: \code{REJECT}.
+    \end{itemize}
+\end{enumerate}
+
+\textit{Methodological Statement:} When evaluating models on constructed pairings, the hybrid results measure how well the feature-level fusion engine can process and classify multimodal signals simultaneously under simulated cross-modal conditions, rather than natural environmental co-variation. This limitation is formally acknowledged and documented.
+
+\subsection{Data Preprocessing Pipeline}
+
+Raw biometric and telemetry data passes through a multi-stage preprocessing pipeline~\cite{gamboa2004,aneja2018,abramson2013}:
+
+\begin{enumerate}
+    \item \textbf{Validation \& Filtering:} Input streams are validated against strict JSON schemas. Timestamp inversions and irregular events are discarded~\cite{gamboa2004}.
+    \item \textbf{Feature Extraction:} Raw keydown/keyup events are converted into timing durations (dwell, flight, and latency), while operating-system metrics are parsed into numeric indicators.
+    \item \textbf{Z-Score Normalization with Variance Floors:} Features are normalized using per-user enrollment parameters:
+    \begin{equation}
+        Z_j = \frac{x_j - \mu_j}{\max(\sigma_j,\, 1.0 \times 10^{-4})}
+        \label{eq:zscore_ch2_2}
+    \end{equation}
+    The variance floor prevents division-by-zero on features with zero enrollment variance.
+    \item \textbf{Missing Value Policy:} Missing BDS fields are explicitly encoded as \code{NOT\_APPLICABLE} (scored neutrally as $Z = 1.0$), preventing missing sensor data from being mistaken for an intentional attack.
+\end{enumerate}
+
+\subsection{Privacy and Ethical Governance}
+
+Collecting behavioral biometrics and hardware telemetry introduces significant privacy obligations. The H-BRIDGE pipeline follows strict data protection principles~\cite{legg2017}:
+
+\begin{itemize}
+    \item \textbf{Zero Keylogging Policy:} The browser event listener captures only the timing intervals between keystrokes; the actual characters, text strings, and card numbers typed by the user are never recorded or stored.
+    \item \textbf{Informed Consent \& Anonymization:} Telemetry records are stripped of personally identifiable information (PII) and bound to randomized UUIDs.
+    \item \textbf{Encrypted Local Storage:} All baseline profiles and hardware identifiers are cryptographically hashed and sealed at rest.
+\end{itemize}
+
+\section{Models \& Architectures from Literature}
+
+\subsection{Survey of Model Families}
+
+Table~\ref{tab:model_families} summarizes the model families investigated in the literature and their relevance to H-BRIDGE:
+
+\begin{xltabular}{\linewidth}{@{}L{0.14\linewidth}L{0.12\linewidth}L{0.16\linewidth}L{0.16\linewidth}L{0.16\linewidth}Y@{}}
+\caption{Model Families Evaluated in the Literature}
+\label{tab:model_families}\\
+\toprule
+\tableheadtwo{Model}{Family} & \tableheadtwo{Examples in}{Literature} & \tableheadthree{Typical}{Architecture}{or Method} & \tableheadtwo{Operational}{Strengths} & \tableheadtwo{Operational}{Limitations} & \tableheadtwo{Relevance to}{H-BRIDGE} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\textit{Table \ref{tab:model_families} -- Continued from previous page}}\\
+\toprule
+\tableheadtwo{Model}{Family} & \tableheadtwo{Examples in}{Literature} & \tableheadthree{Typical}{Architecture}{or Method} & \tableheadtwo{Operational}{Strengths} & \tableheadtwo{Operational}{Limitations} & \tableheadtwo{Relevance to}{H-BRIDGE} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r@{}}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\textbf{Statistical / Threshold} & Pannell \& Ashman~\cite{pannell2010}, Legg et al.~\cite{legg2017} & Mean $\pm k\sigma$ limits, Mahalanobis distance, PCA & Extremely fast; zero training compute; simple interpretation & Brittle under natural behavioral variance; elevated false positives~\cite{pannell2010} & Evaluated as baseline; incorporated into Gate 1 checks \\
+\textbf{Distance-Based Detectors} & Killourhy \& Maxion~\cite{killourhy2009} & Manhattan and Euclidean distance to mean template & Direct distance metric; no negative training data required & Requires threshold tuning; assumes linear feature relationships & Baseline benchmark for BHS keystroke verification \\
+\textbf{One-Class Classifiers} & Shen et al.~\cite{shen2013}, Abramson \& Aha~\cite{abramson2013} & Eigenspace transform, Random Subspace, One-Class SVM & Trains exclusively on positive enrollment data; effective outlier rejection & Sensitive to hyperparameter ($\nu, \gamma$) tuning; risk of overfitting~\cite{abramson2013} & Evaluated for single-user enrollment scenarios \\
+\textbf{Ensemble Classifiers} & Botvinnik et al.~\cite{botvinnik2023}, Brocardo et al.~\cite{brocardo2014}, Abramson \& Aha~\cite{abramson2013} & Random Forest, ExtraTrees & Captures non-linear multimodal feature interactions; robust to noise & Requires representative background impostor data for training & \textbf{Adopted as primary H-BRIDGE fusion classifier} \\
+\textbf{Convolutional Neural Networks} & Laor et al.~\cite{laor2022}, Aneja et al.~\cite{aneja2018} & 1D/2D CNNs operating on packet timing or execution plots & Discovers complex spatial/temporal representations & High computational latency; requires large datasets & Excluded from server inference to maintain $<50\text{ ms}$ budget \\
+\textbf{Transformer / Sequential Models} & Lantzos et al.~\cite{lantzos2026} & Multi-expert BERT log analysis over event tokens & Models long-range sequential dependencies across interaction logs & High memory footprint; excessive inference latency for real-time web transactions & Excluded from real-time transaction loop; suitable for offline audit \\
+\end{xltabular}
+
+\subsection{The 31-Dimensional Feature Specification}
+
+A critical contribution of H-BRIDGE is early feature-level concatenation. The complete 31-dimensional feature vector ($X_{\text{hybrid}} \in \mathbb{R}^{31}$) is specified in Table~\ref{tab:features_ch2}:
+
+\begin{xltabular}{\linewidth}{@{}r L{0.24\linewidth} L{0.06\linewidth} L{0.09\linewidth} L{0.17\linewidth} L{0.19\linewidth} Y@{}}
+\caption{Complete H-BRIDGE 31-Dimensional Feature Specification}
+\label{tab:features_ch2}\\
+\toprule
+\tableheadc{Index} & \tableheadtwo{Feature}{Name} & \tablehead{Source} & \tableheadtwo{Data}{Type} & \tableheadtwo{Extraction}{Method} & \tableheadtwo{Normalization \&}{Preprocessing} & \tableheadtwo{Missing-Value}{Policy} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{@{}l}{\textit{Table \ref{tab:features_ch2} -- Continued from previous page}}\\
+\toprule
+\tableheadc{Index} & \tableheadtwo{Feature}{Name} & \tablehead{Source} & \tableheadtwo{Data}{Type} & \tableheadtwo{Extraction}{Method} & \tableheadtwo{Normalization \&}{Preprocessing} & \tableheadtwo{Missing-Value}{Policy} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{7}{r@{}}{\textit{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+1 & \textbf{Mean Key Hold Duration} & BHS & Numeric (s) & Mean key hold duration ($t_{\text{keyup}} - t_{\text{keydown}}$) & Z-score deviation against user profile ($\mu, \sigma$) with empirical variance floor ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if no keys \\
+2 & \textbf{Key Hold Duration Std.\ Dev.} & BHS & Numeric (s) & Standard deviation of key hold durations & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.050$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ keys \\
+3 & \textbf{Median Key Hold Duration} & BHS & Numeric (s) & Median key hold duration (robust central tendency) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if no keys \\
+4 & \textbf{Key Hold Duration IQR} & BHS & Numeric (s) & Interquartile range ($Q_3 - Q_1$) of key hold durations & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.030$) & Impute neutral $Z = 1.0$ if $< 2$ keys \\
+5 & \textbf{Mean Inter-Key Flight Latency} & BHS & Numeric (s) & Mean inter-key transition latency ($t_{\text{keydown},i+1} - t_{\text{keyup},i}$) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.200$) & Impute neutral $Z = 1.0$ if no transitions \\
+6 & \textbf{Inter-Key Flight Std.\ Dev.} & BHS & Numeric (s) & Standard deviation of inter-key transition latencies & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.250$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ transitions \\
+7 & \textbf{Median Inter-Key Flight Latency} & BHS & Numeric (s) & Median inter-key flight latency & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.150$) & Impute neutral $Z = 1.0$ if no transitions \\
+8 & \textbf{Inter-Key Flight IQR} & BHS & Numeric (s) & Interquartile range of inter-key flight latencies & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.200$, soft-penalized $0.5\times$ when session variance $< \mu_\sigma$) & Impute neutral $Z = 1.0$ if $< 2$ transitions \\
+9 & \textbf{Overlapping Keystroke Ratio} & BHS & Numeric (ratio) & Proportion of near-zero flight transitions (overlapping keys) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.050$) & Neutral $Z = 0.0$ if no transitions \\
+10 & \textbf{Active Keystroke Rate} & BHS & Numeric (keys/s) & Active keystroke rate (burst-adjusted typing speed) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ if no input \\
+11 & \textbf{Total Active Typing Duration} & BHS & Numeric (s) & Cumulative active typing duration across transaction fields & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no input \\
+12 & \textbf{Mean Dwell-to-Flight Ratio} & BHS & Numeric (ratio) & Ratio of mean dwell duration to mean flight duration & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.15$) & Impute neutral $Z = 1.0$ if zero flight \\
+13 & \textbf{Mean Cursor Stroke Distance} & BHS & Numeric (px) & Mean cursor stroke trajectory displacement distance & Z-score deviation against user profile ($\sigma_{\text{floor}} = 150.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+14 & \textbf{Cursor Distance Std.\ Dev.} & BHS & Numeric (px) & Standard deviation of mouse stroke trajectory lengths & Z-score deviation against user profile ($\sigma_{\text{floor}} = 120.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+15 & \textbf{Cumulative Cursor Distance} & BHS & Numeric (px) & Cumulative cursor travel distance during form navigation & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if mouse unused \\
+16 & \textbf{Mean Cursor Stroke Velocity} & BHS & Numeric (px/s) & Mean cursor velocity during active pointer strokes & Z-score deviation against user profile ($\sigma_{\text{floor}} = 180.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+17 & \textbf{Cursor Velocity Std.\ Dev.} & BHS & Numeric (px/s) & Standard deviation of cursor stroke velocities & Z-score deviation against user profile ($\sigma_{\text{floor}} = 140.0$) & Impute neutral $Z = 1.0$ if mouse unused \\
+18 & \textbf{Mean Trajectory Straightness} & BHS & Numeric (ratio) & Mean trajectory straightness ratio (displacement / arc length) & Z-score deviation against user profile ($\sigma_{\text{floor}} = 0.15$) & Impute neutral $Z = 1.0$ if mouse unused \\
+19 & \textbf{Cursor Stroke Movement Count} & BHS & Numeric (count) & Total count of segmented cursor stroke movements & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if mouse unused \\
+20 & \textbf{Key-Hold Event Count} & BHS & Numeric (count) & Total count of key-press dwell intervals & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no keys \\
+21 & \textbf{Inter-Key Transition Count} & BHS & Numeric (count) & Total count of inter-key flight intervals & Task-length volume counter: bounded at $Z \le 0.3$ during cross-task verification & Impute neutral $Z = 1.0$ if no transitions \\
+22 & \textbf{BHS Manhattan Distance ($L_1$)} & BHS & Numeric (float) & $\sum_{i=1}^{21} Z_i$ across normalized BHS deviation features & Appended summary deviation metric & Computed from available features \\
+23 & \textbf{BHS Euclidean Distance ($L_2$)} & BHS & Numeric (float) & $\sqrt{\sum_{i=1}^{21} Z_i^2}$ across normalized BHS deviation features & Appended summary deviation metric & Computed from available features \\
+24 & \textbf{CPU Temperature Z-Score} & BDS & Numeric (float) & CPU package temperature ($^\circ$C) via host agent & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ (Not Applicable) \\
+25 & \textbf{CPU Utilization Z-Score} & BDS & Numeric (float) & Total CPU utilization percentage (\%) via OS process telemetry & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 2.0$) & Impute neutral $Z = 1.0$ if unreadable \\
+26 & \textbf{System Load Average Z-Score} & BDS & Numeric (float) & Operating system run-queue load average & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 0.5$) & Impute neutral $Z = 1.0$ if unreadable \\
+27 & \textbf{Virtual Memory Usage Z-Score} & BDS & Numeric (float) & Virtual memory RAM working set percentage (\%) & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ if unreadable \\
+28 & \textbf{Battery Level Z-Score} & BDS & Numeric (float) & Battery charge percentage or AC power state & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.0$) & Impute neutral $Z = 1.0$ for AC desktop \\
+29 & \textbf{CPU Power Draw Z-Score} & BDS & Numeric (float) & Estimated CPU package power draw (Watts) & Z-score deviation against device baseline ($\sigma_{\text{floor}} = 1.5$) & Impute neutral $Z = 1.0$ (Not Applicable) \\
+30 & \textbf{BDS Manhattan Distance ($L_1$)} & BDS & Numeric (float) & $\sum_{j=24}^{29} Z_j$ across normalized BDS telemetry deviations & Appended summary deviation metric & Computed from available features \\
+31 & \textbf{BDS Euclidean Distance ($L_2$)} & BDS & Numeric (float) & $\sqrt{\sum_{j=24}^{29} Z_j^2}$ across normalized BDS telemetry deviations & Appended summary deviation metric & Computed from available features \\
+\end{xltabular}
+
+\textit{Important Architectural Distinction:} Static hardware identifiers (SMBIOS UUID, motherboard serial, BIOS serial, CPU model, and TPM presence) are \textbf{never} treated as continuous numeric features in the 31-dimensional vector. They are evaluated independently by \textbf{Gate 1} (\code{static\_bds\_service.py}) using deterministic string matching and anti-spoofing rules.
+
+\textit{Cross-Task Variance \& Volume Normalization:} To prevent false biometric rejections when users transition between free-text paragraph enrollment and short structured bank transfer forms, H-BRIDGE establishes three feature normalization principles: (1) empirical variance floors ($\sigma_{\text{floor}}$) derived from the 1,760-session Mendeley corpus prevent zero-variance collapse; (2) a consistency softening factor ($Z \times 0.5$) ensures users are not penalized for typing cleaner or more steadily in form inputs; and (3) task-length volume counters are bounded ($Z \le 0.3$) so character count differences do not trigger false fraud alarms.
+
+\subsection{Inference-Time Constraints}
+
+In an online banking application, verification occurs synchronously during transaction submission. The entire end-to-end execution chain---comprising payload reception, cryptographic signature verification, database profile retrieval, feature extraction, Z-score normalization, model inference, and ledger update---must execute within an acceptable delay, well under 2.0~seconds total, with server-side processing under 50~milliseconds. Classical ensemble models (Random Forest) execute in less than 5~milliseconds on a standard multi-core server CPU, whereas deep neural networks or transformers introduce significant execution overhead without delivering proportional gains in transaction-level accuracy~\cite{roth2014,brocardo2014,shen2013}.
+
+\section{Tools, Frameworks, and MLOps Considerations}
+
+Building a reliable verification framework requires a modern software engineering and machine-learning stack:
+
+\begin{itemize}
+    \item \textbf{Model Training \& Data Science:} Developed in \textbf{Python 3.12} using \textbf{Scikit-Learn}~\cite{pedregosa2011} for ensemble classifiers, \textbf{NumPy} and \textbf{SciPy} for numerical routines and distance calculations, and \textbf{Pandas} for dataset handling.
+    \item \textbf{Inference Serving:} Implemented using \textbf{FastAPI}, an asynchronous, high-performance web framework capable of handling concurrent transaction requests with minimal latency.
+    \item \textbf{Model Serialization \& Artifact Storage:} Trained models, feature schemas, and normalization parameters are serialized using \textbf{Joblib} into version-tagged artifacts (\code{.joblib} / \code{.json}), ensuring identical inference pipelines between training and production.
+    \item \textbf{Version Control \& Artifact Tracking:} Source code is managed via \textbf{Git}, while dataset manifests and model checkpoints are cataloged with SHA-256 cryptographic hashes.
+    \item \textbf{Automated Testing (CI/CD):} Automated test suites implemented in \textbf{Pytest} validate unit functionality, API contracts, adversarial edge cases, and cryptographic signature verification.
+    \item \textbf{Containerization \& Deployment:} The backend API, verification engine, and database are packaged using \textbf{Docker Compose} to ensure reproducible runtime environments.
+    \item \textbf{Monitoring \& Retraining:} Verification logs capture transaction decision distributions, score histograms, and false-rejection feedback to detect operational concept drift. Periodic adaptive updates are scheduled to assimilate legitimate behavioral changes over multi-week intervals (initial 3-to-4-week baseline window).
+\end{itemize}
+
+\section{Security, Privacy \& Ethical Considerations}
+
+\subsection{Data Protection Regulations \& GDPR Compliance}
+
+Biometric interaction patterns and hardware configurations constitute personal data under international regulations, notably the European Union General Data Protection Regulation (GDPR):
+
+\begin{itemize}
+    \item \textbf{GDPR Article 9 (Special Category Data):} Biometric data is treated as special-category personal data when processed for the purpose of uniquely identifying a natural person. H-BRIDGE enforces strict data minimization:
+    \begin{enumerate}
+        \item \textit{Zero Keylogging Policy:} The browser event listener intercepts exclusively timing differences between events; keystroke scan codes and character literals are discarded immediately at the browser event loop.
+        \item \textit{Pseudonymization \& Cryptographic Hashing:} Device identifiers (MAC addresses, motherboard serials, disk IDs) are hashed using SHA-256 with an application salt prior to database storage.
+        \item \textit{Right to Erasure (Article 17):} Registered users can inspect and delete enrolled behavioral profiles and device bindings via the user settings interface.
+    \end{enumerate}
+    \item \textbf{GDPR Article 22 (Automated Individual Decision-Making):} Applies to decisions based solely on automated processing that produce legal or similarly significant effects. H-BRIDGE ensures compliance by providing human-readable reason codes for all decisions and establishing an out-of-band step-up confirmation mechanism (\code{CONFIRM}), ensuring that ambiguous automated assessments do not result in arbitrary account lockouts.
+\end{itemize}
+
+\subsection{Protection of Stored Profiles \& In-Transit Telemetry}
+
+All communication between client browsers, native Windows agents, and backend services enforces \textbf{TLS 1.3} encryption. On the host endpoint, the agent's private signing key is sealed using the \textbf{Windows Data Protection API (DPAPI)}, binding the cryptographic key directly to the user's Windows login security context. On the server, stored user reference templates are encrypted at rest using \textbf{AES-256-GCM}.
+
+\subsection{Profile Poisoning Defenses and Feedback Loops}
+
+An inherent vulnerability in adaptive biometric systems is \textbf{profile poisoning}: if an unauthorized intruder executes a sequence of transactions, an unconstrained adaptive updater might assimilate the attacker's behavioral patterns into the user's reference template. Furthermore, relying uncritically on \code{ALLOW} decisions creates a potential feedback loop, because an \code{ALLOW} decision is not absolute proof of legitimacy.
+
+H-BRIDGE mitigates this risk through a multi-tier defense:
+
+\begin{enumerate}
+    \item \textbf{Strict Trust Gating:} Updates occur only when all three conditions are met:
+    \begin{equation}
+        \text{Update Permitted} \iff \text{Decision} == \text{`ALLOW'} \;\land\; \text{Gate 1 Verified} \;\land\; S \ge \tau_{\text{high}}
+        \label{eq:trust_gating}
+    \end{equation}
+    \item \textbf{Bounded Exponential Moving Average (EWMA):} Baseline updates apply a conservative learning rate ($\alpha = 0.10$):
+    \begin{equation}
+        \mu_{\text{new}} = (1 - \alpha)\mu_{\text{old}} + \alpha x_{\text{observed}}
+        \label{eq:ewma}
+    \end{equation}
+    This limits the influence of any single transaction on the user's reference template.
+    \item \textbf{Auditability and Rollback:} Historical profile versions are retained with timestamped snapshots, allowing security administrators to roll back corrupted profiles if fraudulent activity is identified post-transaction.
+\end{enumerate}
+
+\subsection{Accessibility, Bias \& Fairness}
+
+Individual interaction rhythms vary across users with motor impairments, tremors, or temporary physical injuries, as well as users utilizing ergonomic keyboards. Rigid binary security systems disenfranchise these users with chronic false rejections. H-BRIDGE addresses this through its \textbf{tri-state policy}: borderline scores are never summarily rejected; instead, they trigger a secure step-up confirmation flow (\code{CONFIRM}), providing a fair, non-punitive verification fallback.
+
+\section{Comparative Analysis \& Gap Identification}
+
+Table~\ref{tab:related_work_comparison} provides a systematic comparative analysis contrasting H-BRIDGE with prominent research prototypes and commercial systems from the literature:
+
+\subsection*{Research Gap Identified in the Literature}
+
+Within the reviewed academic literature, a clear gap exists: \textbf{prior published research prototypes evaluate human behavioral biometrics and host device telemetry almost exclusively as separate, isolated mechanisms, typically evaluated offline without end-to-end integration into a live transaction workflow.}
+
+Commercial systems combine multiple signals, but rely on proprietary, closed-source risk scoring engines that cannot be independently reproduced or audited by the research community. H-BRIDGE fills this gap by delivering an open, reproducible framework combining deterministic hardware checks with a 31-dimensional feature-level fusion classifier embedded in an atomic banking workflow.
+
+\begin{table}[!htbp]
+\centering
+\caption{Systematic Comparison of Related Work vs. H-BRIDGE}
+\label{tab:related_work_comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}L{0.17\linewidth}L{0.13\linewidth}L{0.13\linewidth}L{0.15\linewidth}L{0.15\linewidth}Y@{}}
+\toprule
+\tableheadtwo{Study /}{System} & \tableheadthree{Human}{Biometrics}{(BHS)} & \tableheadthree{Device}{Telemetry}{(BDS)} & \tablehead{Fusion Strategy} & \tableheadthree{Adaptive}{Baseline}{Updating} & \tableheadthree{Deployed in}{Live Financial}{Workflow} \\
+\midrule
+\textbf{Keystroke \& Mouse Studies} (Roth~\cite{roth2014}, Gamboa~\cite{gamboa2004}, Shen~\cite{shen2013}, Killourhy~\cite{killourhy2009}) & \textbf{Yes} (Dwell, flight, trajectory) & \textbf{No} (Ignored) & None (Single modality) & Limited or static templates & \textbf{No} (Evaluated offline on static datasets) \\
+\textbf{Stylometry \& Log Models} (Brocardo~\cite{brocardo2014}, Lantzos~\cite{lantzos2026}) & \textbf{Yes} (Stylometry, BERT logs) & \textbf{No} (Ignored) & None (Text / event sequences) & No & \textbf{No} (Post-hoc forensic evaluation) \\
+\textbf{Silicon \& Hardware Fingerprinting} (Marian~\cite{marian2012}, Laor~\cite{laor2022}, Botvinnik~\cite{botvinnik2023}, Aneja~\cite{aneja2018}, Uluagac~\cite{uluagac2013}, Bezawada~\cite{bezawada2018}) & \textbf{No} (Unaware of user) & \textbf{Yes} (GPU, RAPL power, network, WMI) & None (Hardware only) & \textbf{No} (Static hardware) & \textbf{No} (Standalone measurement probes) \\
+\textbf{Profile-Based Anomaly Detectors} (Pannell \& Ashman~\cite{pannell2010}, Legg et al.~\cite{legg2017}) & \textbf{Partly} (Command frequencies) & \textbf{Partly} (Host workstation IDs) & Score / Engine weighting~\cite{pannell2010} & No & \textbf{Prototype} (Synthetic enterprise logs) \\
+\textbf{Mobile Adaptive Auth Frameworks} (Podapati et al.~\cite{podapati2025}) & \textbf{Yes} (Touchscreen, gait) & \textbf{Partly} (Mobile sensor context) & Multi-score heuristics & Discussed conceptually & \textbf{Mobile / Continuous} (High prompt fatigue reported) \\
+\textbf{Commercial Identity Platforms} (BioCatch, BehavioSec, Duo Security) & \textbf{Yes} (Commercial closed-source) & \textbf{Partly} (Browser cookies, IP, OS) & Proprietary score-level risk scoring & Proprietary closed algorithms & \textbf{Yes} (Enterprise cloud platforms) \\
+\textbf{H-BRIDGE (This Work)} & \textbf{Yes} (Keystroke dwell/flight, mouse dynamics) & \textbf{Yes} (WMI hardware UUIDs, OS kernel telemetry) & \textbf{Feature-Level Concatenation} ($X_{\text{hybrid}} \in \mathbb{R}^{31}$) & \textbf{Yes} (Bounded EWMA, poisoning safeguards) & \textbf{Yes} (Fullstack banking ledger + Windows agent) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Initial System/Model Design Rationale}
+
+Based on the review of the literature, the H-BRIDGE architecture was designed around four core technical decisions:
+
+\begin{enumerate}
+    \item \textbf{Option A Machine Learning Architecture:} To provide a rigorous scientific evaluation supporting Research Objective RO-4, H-BRIDGE trains and evaluates three separate models:
+    \begin{itemize}
+        \item \textit{BHS-Only Model:} Evaluates 23 keystroke and mouse deviation features.
+        \item \textit{BDS-Only Model:} Evaluates 8 operating-system telemetry deviation features.
+        \item \textit{Hybrid Fusion Model:} Evaluates the concatenated 31-dimensional feature vector ($X_{\text{hybrid}}$).
+    \end{itemize}
+    These models are preceded by \textbf{Gate 1}, an independent deterministic hardware identity check.
+    \item \textbf{Feature-Level Concatenation Rationale:} Feature-level fusion was selected over score-level fusion because it allows the ensemble classifier to discover cross-modal interactions (such as correlations between typing cadence and system workload) before producing a decision probability.
+    \item \textbf{Server-Side Inference Rationale:} All feature extraction, normalization, profile storage, and model inference execute on the server. This keeps proprietary model weights and sensitive user baseline profiles securely within the enterprise perimeter, enables centralized audit logging, simplifies adaptive profile updates, and avoids client-side device performance bottlenecks.
+    \item \textbf{Five-Stage Transaction Verification Flow:}
+    \begin{enumerate}
+        \item The browser captures interaction timing during input, while the native Windows agent collects hardware identifiers and performance telemetry.
+        \item On submission, the client transmits the payload signed with the agent's Ed25519 key, bound to a fresh challenge nonce and transaction material digest (\code{tx\_digest}).
+        \item The verification service validates the digital signature, evaluates Gate 1 hardware consistency, normalizes the 31-dimensional feature vector, loads the user's reference profile, and executes model inference.
+        \item The decision engine maps the hardware status and model probability to policy outcomes (\code{ALLOW}, \code{CONFIRM}, \code{REJECT}) and returns the verdict and scores to the application.
+        \item If cleared (\code{ALLOW}), the banking ledger commits the atomic transfer, and the observation is queued to adaptively update the reference template.
+    \end{enumerate}
+\end{enumerate}
+
+\section{Conclusion}
+
+This chapter reviewed the academic literature, empirical benchmarks, and system integration patterns governing behavioral biometrics, device fingerprinting, and transaction security. It established that traditional single-source authentication mechanisms cannot resolve the critical gap between session possession and human identity. By examining the limitations of prior art, the chapter identified the need for a transaction-triggered, feature-level fused verification framework. The chapter defined the complete 31-dimensional feature specification, addressed Random Forest probability calibration, and established the Option A multi-model architecture.
+
+Chapter 3 builds directly upon these foundations by defining the formal requirements, detailing dataset specifications and preprocessing pipelines, specifying complete REST API contracts, and establishing testing, deployment, and acceptance criteria for the H-BRIDGE framework.

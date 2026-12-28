@@ -1,0 +1,2019 @@
+{
+  "devices": {
+    "DEV_PRIMARY_DESKTOP": {
+      "owner_username": "alex.vance",
+      "device_name": "Alex's Workstation (Precision Tower)",
+      "platform": "Windows 11 Desktop (x64)",
+      "is_trusted": 1
+    },
+    "DEV_S4SS5_PRIMARY": {
+      "owner_username": "s4ss5",
+      "device_name": "ali alhawany's Workstation (Win32)",
+      "platform": "Win32",
+      "is_trusted": 1
+    },
+    "DEV_S4SS55_PRIMARY": {
+      "owner_username": "s4ss55",
+      "device_name": "ali alhawany1's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_USER_BDS_TEST_1795124656_LAPTOP": {
+      "owner_username": "user_bds_test_1795124656",
+      "device_name": "Legitimate User Laptop",
+      "platform": "Windows Desktop",
+      "is_trusted": 1
+    },
+    "DEV_USER_REAL_1795124751_PRIMARY": {
+      "owner_username": "user_real_1795124751",
+      "device_name": "Friend Laptop",
+      "platform": "Windows Desktop",
+      "is_trusted": 1
+    },
+    "DEV_SARI10_3b9e73ed": {
+      "owner_username": "sari10",
+      "device_name": "sarialawdhi's Workstation",
+      "platform": "Win32",
+      "is_trusted": 1
+    },
+    "DEV_TAHA_9a909002": {
+      "owner_username": "taha",
+      "device_name": "taha's Workstation",
+      "platform": "Win32",
+      "is_trusted": 1
+    },
+    "DEV_ABOUD_6326bdc4": {
+      "owner_username": "aboud",
+      "device_name": "aboud's Workstation",
+      "platform": "Win32",
+      "is_trusted": 1
+    },
+    "DEV_ABOUDY_PRIMARY": {
+      "owner_username": "aboudy",
+      "device_name": "aboudy's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_LEO10_PRIMARY": {
+      "owner_username": "leo10",
+      "device_name": "leomessi's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_T5WA_PRIMARY": {
+      "owner_username": "t5wa",
+      "device_name": "t5wa's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_ALI445_PRIMARY": {
+      "owner_username": "ali445",
+      "device_name": "ali11's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_13098dfd": {
+      "owner_username": "user_f32a12ef",
+      "device_name": "Test Office PC",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_cdd5491d": {
+      "owner_username": "user_41de2ad7",
+      "device_name": "Windows Workstation",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_MOHALI_PRIMARY": {
+      "owner_username": "mohali",
+      "device_name": "mohammed ali alhawany's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_MOHY_PRIMARY": {
+      "owner_username": "mohy",
+      "device_name": "mohammed's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_5e19a326": {
+      "owner_username": "user_ebd76e6a",
+      "device_name": "Test Office PC",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_a27888fd": {
+      "owner_username": "user_a54624c6",
+      "device_name": "Windows Workstation",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_6c7d1287": {
+      "owner_username": "user_e955ce89",
+      "device_name": "Test Office PC",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_TEST_6c4be3e0": {
+      "owner_username": "user_faf9ca78",
+      "device_name": "Windows Workstation",
+      "platform": "Windows 11 Desktop",
+      "is_trusted": 1
+    },
+    "DEV_MOH123_PRIMARY": {
+      "owner_username": "moh123",
+      "device_name": "mohammed 12's Workstation",
+      "platform": "Windows 10/11 Desktop",
+      "is_trusted": 1
+    }
+  },
+  "static_profiles": [
+    {
+      "device_identifier": "DEV_S4SS5_PRIMARY",
+      "device_name": "ali alhawany's Workstation (Win32)",
+      "version": 3,
+      "indicators": {
+        "bios_serial": "1.14.0",
+        "browser": "Google Chrome",
+        "color_depth": 24,
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "799c440d",
+        "device_memory": 16,
+        "device_token": "DEV_S4SS5_PRIMARY",
+        "disk_serials": [
+          "S4X9MB0R998877_SWAPPED"
+        ],
+        "gpu_names": [
+          "NVIDIA GeForce RTX 3070"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "hardware_concurrency": 6,
+        "mac_addresses": [
+          "00:1A:2B:3C:4D:5E"
+        ],
+        "motherboard_serial": "L1HF66E4",
+        "pixel_ratio": 1,
+        "platform": "Win32",
+        "primary_mac": "00:1A:2B:3C:4D:5E",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032",
+        "tpm_identity": "TPM-2.0-INFINEON-9670"
+      },
+      "update_reason_code": "ADMIN_VERIFIED_HARDWARE_UPGRADE",
+      "status": "ACTIVE",
+      "enrolled_by": "SUPERVISOR_ALI_ALHAWANY_112"
+    },
+    {
+      "device_identifier": "DEV_USER_BDS_TEST_1795124656_LAPTOP",
+      "device_name": "Legitimate User Laptop",
+      "version": 1,
+      "indicators": {
+        "browser": "Chrome Browser",
+        "device_hardware_hash": "a1b2c3d4",
+        "device_memory": 16,
+        "device_token": "DEV_USER_BDS_TEST_1795124656_LAPTOP",
+        "gpu_renderer": "Intel(R) Iris(R) Xe Graphics",
+        "gpu_vendor": "Intel",
+        "hardware_concurrency": 8,
+        "platform": "Windows Desktop",
+        "screen_resolution": "1920x1080"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_user_bds_test_1795124656"
+    },
+    {
+      "device_identifier": "DEV_USER_REAL_1795124751_PRIMARY",
+      "device_name": "Friend Laptop",
+      "version": 1,
+      "indicators": {
+        "browser": "Google Chrome",
+        "device_hardware_hash": "hash_device_a_1122",
+        "device_memory": 16,
+        "device_token": "DEV_USER_REAL_1795124751_PRIMARY",
+        "gpu_renderer": "Intel(R) Iris(R) Xe Graphics",
+        "gpu_vendor": "Intel Inc.",
+        "hardware_concurrency": 8,
+        "platform": "Windows Desktop",
+        "screen_resolution": "1920x1080"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_user_real_1795124751"
+    },
+    {
+      "device_identifier": "DEV_SARI10_3b9e73ed",
+      "device_name": "sarialawdhi's Workstation",
+      "version": 1,
+      "indicators": {
+        "browser": "Google Chrome",
+        "device_hardware_hash": "3b9e73ed",
+        "device_memory": 16,
+        "device_token": "DEV_SARI10_3b9e73ed",
+        "gpu_renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gpu_vendor": "Google Inc. (Intel)",
+        "hardware_concurrency": 8,
+        "platform": "Win32",
+        "screen_resolution": "1536x864"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_sari10"
+    },
+    {
+      "device_identifier": "DEV_TAHA_9a909002",
+      "device_name": "taha's Workstation",
+      "version": 1,
+      "indicators": {
+        "browser": "Microsoft Edge",
+        "device_hardware_hash": "9a909002",
+        "device_memory": 8,
+        "device_token": "DEV_TAHA_9a909002",
+        "gpu_renderer": "ANGLE (Intel, Intel(R) HD Graphics 5500 (0x00001616) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gpu_vendor": "Google Inc. (Intel)",
+        "hardware_concurrency": 4,
+        "platform": "Win32",
+        "screen_resolution": "1366x768"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_taha"
+    },
+    {
+      "device_identifier": "DEV_ABOUD_6326bdc4",
+      "device_name": "aboud's Workstation",
+      "version": 1,
+      "indicators": {
+        "browser": "Google Chrome",
+        "device_hardware_hash": "6326bdc4",
+        "device_memory": 8,
+        "device_token": "DEV_ABOUD_6326bdc4",
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "hardware_concurrency": 8,
+        "platform": "Win32",
+        "screen_resolution": "2560x1440"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_aboud"
+    },
+    {
+      "device_identifier": "DEV_ABOUDY_PRIMARY",
+      "device_name": "aboudy's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "6326bdc4",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_aboudy"
+    },
+    {
+      "device_identifier": "DEV_LEO10_PRIMARY",
+      "device_name": "leomessi's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "3b9e73ed",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "gpu_vendor": "Google Inc. (Intel)",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "1536x864",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_leo10"
+    },
+    {
+      "device_identifier": "DEV_T5WA_PRIMARY",
+      "device_name": "t5wa's Workstation",
+      "version": 2,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "color_depth": 24,
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "253c8bf6",
+        "device_memory": 16,
+        "device_token": "DEV_T5WA_PRIMARY",
+        "disk_serials": [
+          "S4X9MB0R998877_SWAPPED"
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "hardware_concurrency": 9,
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "pixel_ratio": 1,
+        "platform": "Win32",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "ADMIN_VERIFIED_HARDWARE_UPGRADE",
+      "status": "ACTIVE",
+      "enrolled_by": "SUPERVISOR_ALI_ALHAWANY_112"
+    },
+    {
+      "device_identifier": "DEV_ALI445_PRIMARY",
+      "device_name": "ali11's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "253c8bf6",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_ali445"
+    },
+    {
+      "device_identifier": "DEV_TEST_13098dfd",
+      "device_name": "Test Office PC",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "1.14.0",
+        "cpu_information": "BFEBFBFF000906EA",
+        "disk_serials": [
+          "S3Z8NB0Q712345"
+        ],
+        "gpu_names": [
+          "NVIDIA GeForce RTX 3070"
+        ],
+        "mac_addresses": [
+          "00:1A:2B:3C:4D:5E"
+        ],
+        "motherboard_serial": "L1HF66E4",
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032",
+        "tpm_identity": "TPM-2.0-INFINEON-9670"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_TEST_cdd5491d",
+      "device_name": "Windows Workstation",
+      "version": 1,
+      "indicators": {
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_MOHALI_PRIMARY",
+      "device_name": "mohammed ali alhawany's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "799c440d",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_mohali"
+    },
+    {
+      "device_identifier": "DEV_MOHY_PRIMARY",
+      "device_name": "mohammed's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "8281b394",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_mohy"
+    },
+    {
+      "device_identifier": "DEV_TEST_5e19a326",
+      "device_name": "Test Office PC",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "1.14.0",
+        "cpu_information": "BFEBFBFF000906EA",
+        "disk_serials": [
+          "S3Z8NB0Q712345"
+        ],
+        "gpu_names": [
+          "NVIDIA GeForce RTX 3070"
+        ],
+        "mac_addresses": [
+          "00:1A:2B:3C:4D:5E"
+        ],
+        "motherboard_serial": "L1HF66E4",
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032",
+        "tpm_identity": "TPM-2.0-INFINEON-9670"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_TEST_a27888fd",
+      "device_name": "Windows Workstation",
+      "version": 1,
+      "indicators": {
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_TEST_6c7d1287",
+      "device_name": "Test Office PC",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "1.14.0",
+        "cpu_information": "BFEBFBFF000906EA",
+        "disk_serials": [
+          "S3Z8NB0Q712345"
+        ],
+        "gpu_names": [
+          "NVIDIA GeForce RTX 3070"
+        ],
+        "mac_addresses": [
+          "00:1A:2B:3C:4D:5E"
+        ],
+        "motherboard_serial": "L1HF66E4",
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032",
+        "tpm_identity": "TPM-2.0-INFINEON-9670"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_TEST_6c4be3e0",
+      "device_name": "Windows Workstation",
+      "version": 1,
+      "indicators": {
+        "system_uuid": "4C4C4544-0050-4810-8057-C7C04F435032"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_ENROLLMENT"
+    },
+    {
+      "device_identifier": "DEV_MOH123_PRIMARY",
+      "device_name": "mohammed 12's Workstation",
+      "version": 1,
+      "indicators": {
+        "bios_serial": "N2CET76W (1.89 )",
+        "browser": "Google Chrome",
+        "cpu_information": "BFEBFBFF000906EA",
+        "device_hardware_hash": "fa15009e",
+        "disk_serials": [
+          "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001."
+        ],
+        "gpu_names": [
+          "Intel(R) UHD Graphics 630",
+          "Lenovo Virtual Display Adapter",
+          "NVIDIA Quadro P3200"
+        ],
+        "gpu_renderer": "Brave",
+        "gpu_vendor": "Brave",
+        "mac_addresses": [
+          "98:FA:9B:6A:E2:20",
+          "40:74:E0:2E:84:D0",
+          "42:74:E0:2E:84:CF",
+          "40:74:E0:2E:84:CF"
+        ],
+        "motherboard_serial": "L1HF97K0073",
+        "screen_resolution": "2560x1440",
+        "system_uuid": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+        "tpm_identity": "TPM-2.0-STM-73.20.17568.6684"
+      },
+      "update_reason_code": "INITIAL_ENROLLMENT",
+      "status": "ACTIVE",
+      "enrolled_by": "AGENT_SIGNUP_moh123"
+    }
+  ],
+  "credentials": {
+    "DEV_PRIMARY_DESKTOP": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_S4SS5_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_S4SS55_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_USER_BDS_TEST_1795124656_LAPTOP": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_USER_REAL_1795124751_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_SARI10_3b9e73ed": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TAHA_9a909002": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_ABOUD_6326bdc4": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_ABOUDY_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_LEO10_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_T5WA_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_ALI445_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_13098dfd": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_cdd5491d": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_MOHALI_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_MOHY_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_5e19a326": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_a27888fd": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_6c7d1287": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_TEST_6c4be3e0": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    },
+    "DEV_MOH123_PRIMARY": {
+      "key_version": 1,
+      "public_key_hex": "61fcd53da9ac526dab5dbf8da4105c944dfcb5b3be6c81a9983e65ddf632fa61",
+      "algorithm": "Ed25519",
+      "storage_type": "DPAPI_USER",
+      "is_revoked": false
+    }
+  },
+  "baselines": {
+    "DEV_PRIMARY_DESKTOP": {
+      "version_number": 7,
+      "sample_count": 40,
+      "mean_vector_json": "{\"cpu_temperature\": 44.18, \"cpu_usage\": 59.0, \"cpu_load\": 0.5, \"memory_usage\": 91.9, \"battery_level\": 100.3, \"cpu_power\": 34.93}",
+      "std_vector_json": "{\"cpu_temperature\": 5.0, \"cpu_usage\": 15.0, \"cpu_load\": 2.5, \"memory_usage\": 10.0, \"battery_level\": 25.0, \"cpu_power\": 10.0}",
+      "variance_floors_json": "{\"cpu_temperature\": 5.0, \"cpu_usage\": 15.0, \"cpu_load\": 2.5, \"memory_usage\": 10.0, \"battery_level\": 25.0, \"cpu_power\": 10.0}",
+      "missingness_mask_json": "{}"
+    },
+    "DEV_S4SS5_PRIMARY": {
+      "version_number": 3,
+      "sample_count": 20,
+      "mean_vector_json": "{\"cpu_temperature\": 44.0, \"cpu_usage\": 15.41, \"cpu_load\": 0.54, \"memory_usage\": 55.83, \"battery_level\": 100.0, \"cpu_power\": 35.0}",
+      "std_vector_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 5.0, \"cpu_load\": 0.5, \"memory_usage\": 3.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "variance_floors_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 3.0, \"cpu_load\": 0.5, \"memory_usage\": 2.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "missingness_mask_json": "{}"
+    },
+    "DEV_S4SS55_PRIMARY": {
+      "version_number": 2,
+      "sample_count": 5,
+      "mean_vector_json": "{\"cpu_temperature\": 44.0, \"cpu_usage\": 12.1, \"cpu_load\": 1.2, \"memory_usage\": 51.0, \"battery_level\": 90.0, \"cpu_power\": 35.0}",
+      "std_vector_json": "{\"cpu_temperature\": 15.0, \"cpu_usage\": 22.0, \"cpu_load\": 2.0, \"memory_usage\": 18.0, \"battery_level\": 15.0, \"cpu_power\": 15.0}",
+      "variance_floors_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 3.0, \"cpu_load\": 0.5, \"memory_usage\": 2.0, \"battery_level\": 1.0, \"cpu_power\": 2.0}",
+      "missingness_mask_json": "{}"
+    },
+    "DEV_USER_BDS_TEST_1795124656_LAPTOP": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 22.0, \"memory_usage\": 60.0, \"cpu_load\": 1.0, \"battery_level\": 98.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_USER_REAL_1795124751_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 2.8, \"memory_usage\": 57.9, \"cpu_load\": 1.0, \"battery_level\": 48.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_SARI10_3b9e73ed": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 21.4, \"memory_usage\": 61.9, \"cpu_load\": 1.0, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TAHA_9a909002": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 11.6, \"memory_usage\": 60.7, \"cpu_load\": 0.01, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_ABOUD_6326bdc4": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 9.1, \"memory_usage\": 59.6, \"cpu_load\": 0.03, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_ABOUDY_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 6.5, \"memory_usage\": 61.7, \"cpu_load\": 1.0, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_LEO10_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 4.9, \"memory_usage\": 62.3, \"cpu_load\": 1.0, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_T5WA_PRIMARY": {
+      "version_number": 2,
+      "sample_count": 15,
+      "mean_vector_json": "{\"cpu_temperature\": 44.0, \"cpu_usage\": 5.88, \"cpu_load\": 0.21, \"memory_usage\": 63.78, \"battery_level\": 89.02, \"cpu_power\": 35.0}",
+      "std_vector_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 5.0, \"cpu_load\": 0.5, \"memory_usage\": 3.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "variance_floors_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 3.0, \"cpu_load\": 0.5, \"memory_usage\": 2.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "missingness_mask_json": "{}"
+    },
+    "DEV_ALI445_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 22.1, \"memory_usage\": 49.1, \"cpu_load\": 1.0, \"battery_level\": 91.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TEST_13098dfd": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 15.0, \"memory_usage\": 55.0, \"cpu_load\": 0.5, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TEST_cdd5491d": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_temp\": 41.5, \"cpu_usage\": 35.0, \"memory\": 40.0}",
+      "std_vector_json": "{\"cpu_temp\": 2.1, \"cpu_usage\": 5.4, \"memory\": 3.2}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temp\", \"battery\"]"
+    },
+    "DEV_MOHALI_PRIMARY": {
+      "version_number": 3,
+      "sample_count": 20,
+      "mean_vector_json": "{\"cpu_temperature\": 44.0, \"cpu_usage\": 16.5, \"cpu_load\": 0.91, \"memory_usage\": 58.0, \"battery_level\": 100.0, \"cpu_power\": 35.0}",
+      "std_vector_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 5.0, \"cpu_load\": 0.5, \"memory_usage\": 3.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "variance_floors_json": "{\"cpu_temperature\": 1.5, \"cpu_usage\": 3.0, \"cpu_load\": 0.5, \"memory_usage\": 2.0, \"battery_level\": 25.0, \"cpu_power\": 2.0}",
+      "missingness_mask_json": "{}"
+    },
+    "DEV_MOHY_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 7.9, \"memory_usage\": 48.9, \"cpu_load\": 1.0, \"battery_level\": 90.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TEST_5e19a326": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 15.0, \"memory_usage\": 55.0, \"cpu_load\": 0.5, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TEST_a27888fd": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_temp\": 41.5, \"cpu_usage\": 35.0, \"memory\": 40.0}",
+      "std_vector_json": "{\"cpu_temp\": 2.1, \"cpu_usage\": 5.4, \"memory\": 3.2}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temp\", \"battery\"]"
+    },
+    "DEV_TEST_6c7d1287": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 15.0, \"memory_usage\": 55.0, \"cpu_load\": 0.5, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    },
+    "DEV_TEST_6c4be3e0": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_temp\": 41.5, \"cpu_usage\": 35.0, \"memory\": 40.0}",
+      "std_vector_json": "{\"cpu_temp\": 2.1, \"cpu_usage\": 5.4, \"memory\": 3.2}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temp\", \"battery\"]"
+    },
+    "DEV_MOH123_PRIMARY": {
+      "version_number": 1,
+      "sample_count": 10,
+      "mean_vector_json": "{\"cpu_usage\": 14.3, \"memory_usage\": 65.2, \"cpu_load\": 1.0, \"battery_level\": 100.0, \"cpu_temperature\": null, \"cpu_power\": null}",
+      "std_vector_json": "{\"cpu_usage\": 5.0, \"memory_usage\": 3.0, \"cpu_load\": 0.5, \"battery_level\": 1.0, \"cpu_temperature\": 0.0, \"cpu_power\": 0.0}",
+      "variance_floors_json": "{\"cpu_temp\": 1.0, \"cpu_usage\": 2.0, \"memory\": 1.0}",
+      "missingness_mask_json": "[\"cpu_temperature\", \"cpu_power\"]"
+    }
+  },
+  "profiles": {
+    "DEV_USER_BDS_TEST_1795124656_LAPTOP": {
+      "version_number": 1,
+      "profile_hash": "309ce097b13c3caa5526924919b7bf9bf25df3474a3992b0afe08be35f86bd06",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "PLATFORM",
+          "extracted_value": "Windows Desktop",
+          "normalized_value": "Windows Desktop",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Chrome Browser",
+          "normalized_value": "Chrome Browser",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "HARDWARE_CONCURRENCY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1920x1080",
+          "normalized_value": "1920x1080",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_MEMORY",
+          "extracted_value": "16",
+          "normalized_value": "16",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Intel(R) Iris(R) Xe Graphics",
+          "normalized_value": "Intel(R) Iris(R) Xe Graphics",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Intel",
+          "normalized_value": "Intel",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_TOKEN",
+          "extracted_value": "DEV_USER_BDS_TEST_1795124656_LAPTOP",
+          "normalized_value": "DEV_USER_BDS_TEST_1795124656_LAPTOP",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "a1b2c3d4",
+          "normalized_value": "a1b2c3d4",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_USER_REAL_1795124751_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "edd21d8d026fa0e5e5c1f52034b7129d4e9add34b8784daf5cd013b676f0fac3",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "PLATFORM",
+          "extracted_value": "Windows Desktop",
+          "normalized_value": "Windows Desktop",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "HARDWARE_CONCURRENCY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1920x1080",
+          "normalized_value": "1920x1080",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_MEMORY",
+          "extracted_value": "16",
+          "normalized_value": "16",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Intel(R) Iris(R) Xe Graphics",
+          "normalized_value": "Intel(R) Iris(R) Xe Graphics",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Intel Inc.",
+          "normalized_value": "Intel Inc.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_TOKEN",
+          "extracted_value": "DEV_USER_REAL_1795124751_PRIMARY",
+          "normalized_value": "DEV_USER_REAL_1795124751_PRIMARY",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "hash_device_a_1122",
+          "normalized_value": "hash_device_a_1122",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_SARI10_3b9e73ed": {
+      "version_number": 1,
+      "profile_hash": "9e5bb055a318b84821cb2d38fd528badc50868786d976455ed7b99a70c1646cf",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "PLATFORM",
+          "extracted_value": "Win32",
+          "normalized_value": "Win32",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "HARDWARE_CONCURRENCY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1536x864",
+          "normalized_value": "1536x864",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_MEMORY",
+          "extracted_value": "16",
+          "normalized_value": "16",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "normalized_value": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Google Inc. (Intel)",
+          "normalized_value": "Google Inc. (Intel)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_TOKEN",
+          "extracted_value": "DEV_SARI10_3b9e73ed",
+          "normalized_value": "DEV_SARI10_3b9e73ed",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "3b9e73ed",
+          "normalized_value": "3b9e73ed",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TAHA_9a909002": {
+      "version_number": 1,
+      "profile_hash": "99c2483d1b3e7831f6e611b1887ca5b47e5fd5601e7a389d54dab3dcfdc83987",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "PLATFORM",
+          "extracted_value": "Win32",
+          "normalized_value": "Win32",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Microsoft Edge",
+          "normalized_value": "Microsoft Edge",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "HARDWARE_CONCURRENCY",
+          "extracted_value": "4",
+          "normalized_value": "4",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1366x768",
+          "normalized_value": "1366x768",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_MEMORY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "ANGLE (Intel, Intel(R) HD Graphics 5500 (0x00001616) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "normalized_value": "ANGLE (Intel, Intel(R) HD Graphics 5500 (0x00001616) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Google Inc. (Intel)",
+          "normalized_value": "Google Inc. (Intel)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_TOKEN",
+          "extracted_value": "DEV_TAHA_9a909002",
+          "normalized_value": "DEV_TAHA_9a909002",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "9a909002",
+          "normalized_value": "9a909002",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_ABOUD_6326bdc4": {
+      "version_number": 1,
+      "profile_hash": "fad6b7834ef4a1c691f1a3604ca30902ce1aacb3a49fafb45fd706e2e8b4b5df",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "PLATFORM",
+          "extracted_value": "Win32",
+          "normalized_value": "Win32",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "HARDWARE_CONCURRENCY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "2560x1440",
+          "normalized_value": "2560x1440",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_MEMORY",
+          "extracted_value": "8",
+          "normalized_value": "8",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_TOKEN",
+          "extracted_value": "DEV_ABOUD_6326bdc4",
+          "normalized_value": "DEV_ABOUD_6326bdc4",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "6326bdc4",
+          "normalized_value": "6326bdc4",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_ABOUDY_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "f3989f1a69313e072c6f40392d82ccab93c966a0eb2fb99d2313f4f21bf03910",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Microsoft Edge",
+          "normalized_value": "Microsoft Edge",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1920x1080",
+          "normalized_value": "1920x1080",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_LEO10_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "249b5591cd548d3f4dd1041cec9797fb4b82c9516d942f16a6159dbe6ccaa34f",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1536x864",
+          "normalized_value": "1536x864",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "normalized_value": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Google Inc. (Intel)",
+          "normalized_value": "Google Inc. (Intel)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "3b9e73ed",
+          "normalized_value": "3b9e73ed",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_T5WA_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "e73a51e5ea9932e86de025b1c6fc8010412ed70c8d7b40331b74c4103b3ca016",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"WX31EA1NU918\", \"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "WX31EA1NU918, ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Microsoft Edge",
+          "normalized_value": "Microsoft Edge",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "1366x768",
+          "normalized_value": "1366x768",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "ANGLE (Intel, Intel(R) HD Graphics 5500 (0x00001616) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "normalized_value": "ANGLE (Intel, Intel(R) HD Graphics 5500 (0x00001616) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Google Inc. (Intel)",
+          "normalized_value": "Google Inc. (Intel)",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "9a909002",
+          "normalized_value": "9a909002",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_ALI445_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "645248edc05e82d36c95645893cfc446abf920803aa8f1b5fc786cdae76d78f9",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "2560x1440",
+          "normalized_value": "2560x1440",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "253c8bf6",
+          "normalized_value": "253c8bf6",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TEST_13098dfd": {
+      "version_number": 1,
+      "profile_hash": "2e5cd6a916270ca043578ca3a2504defc19d9ab90f90423e3c498a2b3d52a185",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF66E4",
+          "normalized_value": "L1HF66E4",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "1.14.0",
+          "normalized_value": "1.14.0",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-INFINEON-9670",
+          "normalized_value": "TPM-2.0-INFINEON-9670",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"S3Z8NB0Q712345\"]",
+          "normalized_value": "S3Z8NB0Q712345",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"NVIDIA GeForce RTX 3070\"]",
+          "normalized_value": "NVIDIA GeForce RTX 3070",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"00:1A:2B:3C:4D:5E\"]",
+          "normalized_value": "00:1A:2B:3C:4D:5E",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TEST_cdd5491d": {
+      "version_number": 1,
+      "profile_hash": "35dcfae302668fb89fb9e6608b368a01afc82c9d82ca19a4c7f5b6793f34cf84",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        }
+      ]
+    },
+    "DEV_MOHALI_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "969bb2ca613e1866c63fb52c9567e2383ab3374319cd713a073a5bb1431ea8e5",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "2560x1440",
+          "normalized_value": "2560x1440",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "799c440d",
+          "normalized_value": "799c440d",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_MOHY_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "99c4a713d0af95a37f347bece998f114d741657e4f18d81448e0780eda212c6f",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:CF\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:CF, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "2560x1440",
+          "normalized_value": "2560x1440",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "8281b394",
+          "normalized_value": "8281b394",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TEST_5e19a326": {
+      "version_number": 1,
+      "profile_hash": "2e5cd6a916270ca043578ca3a2504defc19d9ab90f90423e3c498a2b3d52a185",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF66E4",
+          "normalized_value": "L1HF66E4",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "1.14.0",
+          "normalized_value": "1.14.0",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-INFINEON-9670",
+          "normalized_value": "TPM-2.0-INFINEON-9670",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"S3Z8NB0Q712345\"]",
+          "normalized_value": "S3Z8NB0Q712345",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"NVIDIA GeForce RTX 3070\"]",
+          "normalized_value": "NVIDIA GeForce RTX 3070",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"00:1A:2B:3C:4D:5E\"]",
+          "normalized_value": "00:1A:2B:3C:4D:5E",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TEST_a27888fd": {
+      "version_number": 1,
+      "profile_hash": "35dcfae302668fb89fb9e6608b368a01afc82c9d82ca19a4c7f5b6793f34cf84",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        }
+      ]
+    },
+    "DEV_TEST_6c7d1287": {
+      "version_number": 1,
+      "profile_hash": "2e5cd6a916270ca043578ca3a2504defc19d9ab90f90423e3c498a2b3d52a185",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF66E4",
+          "normalized_value": "L1HF66E4",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "1.14.0",
+          "normalized_value": "1.14.0",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-INFINEON-9670",
+          "normalized_value": "TPM-2.0-INFINEON-9670",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"S3Z8NB0Q712345\"]",
+          "normalized_value": "S3Z8NB0Q712345",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"NVIDIA GeForce RTX 3070\"]",
+          "normalized_value": "NVIDIA GeForce RTX 3070",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"00:1A:2B:3C:4D:5E\"]",
+          "normalized_value": "00:1A:2B:3C:4D:5E",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    },
+    "DEV_TEST_6c4be3e0": {
+      "version_number": 1,
+      "profile_hash": "35dcfae302668fb89fb9e6608b368a01afc82c9d82ca19a4c7f5b6793f34cf84",
+      "created_by": "AGENT_PAIRING",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "normalized_value": "4C4C4544-0050-4810-8057-C7C04F435032",
+          "stability_class": "STATIC"
+        }
+      ]
+    },
+    "DEV_MOH123_PRIMARY": {
+      "version_number": 1,
+      "profile_hash": "ba0ea7a291631409d49cab3ea9023946aef88715cc16227a579da123e56e2413",
+      "created_by": "AGENT_ENROLLMENT",
+      "records": [
+        {
+          "indicator_name": "UUID",
+          "extracted_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "normalized_value": "2177904C-3461-11B2-A85C-A21D2685D7DA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "MOTHERBOARD",
+          "extracted_value": "L1HF97K0073",
+          "normalized_value": "L1HF97K0073",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "BIOS",
+          "extracted_value": "N2CET76W (1.89 )",
+          "normalized_value": "N2CET76W (1.89 )",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "CPU",
+          "extracted_value": "BFEBFBFF000906EA",
+          "normalized_value": "BFEBFBFF000906EA",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "TPM",
+          "extracted_value": "TPM-2.0-STM-73.20.17568.6684",
+          "normalized_value": "TPM-2.0-STM-73.20.17568.6684",
+          "stability_class": "STATIC"
+        },
+        {
+          "indicator_name": "DISK",
+          "extracted_value": "[\"ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.\"]",
+          "normalized_value": "ACE4_2E00_15F3_F068_2EE4_AC00_0000_0001.",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU",
+          "extracted_value": "[\"Intel(R) UHD Graphics 630\", \"Lenovo Virtual Display Adapter\", \"NVIDIA Quadro P3200\"]",
+          "normalized_value": "Intel(R) UHD Graphics 630, Lenovo Virtual Display Adapter, NVIDIA Quadro P3200",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "NETWORK_MAC",
+          "extracted_value": "[\"98:FA:9B:6A:E2:20\", \"40:74:E0:2E:84:D0\", \"42:74:E0:2E:84:CF\", \"40:74:E0:2E:84:CF\"]",
+          "normalized_value": "98:FA:9B:6A:E2:20, 40:74:E0:2E:84:D0, 42:74:E0:2E:84:CF, 40:74:E0:2E:84:CF",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "BROWSER",
+          "extracted_value": "Google Chrome",
+          "normalized_value": "Google Chrome",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "SCREEN_RESOLUTION",
+          "extracted_value": "2560x1440",
+          "normalized_value": "2560x1440",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_RENDERER",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "GPU_VENDOR",
+          "extracted_value": "Brave",
+          "normalized_value": "Brave",
+          "stability_class": "PERIPHERAL"
+        },
+        {
+          "indicator_name": "DEVICE_HARDWARE_HASH",
+          "extracted_value": "fa15009e",
+          "normalized_value": "fa15009e",
+          "stability_class": "PERIPHERAL"
+        }
+      ]
+    }
+  }
+}
